@@ -1,14 +1,15 @@
 /* ========================================================
-   ELEVORA DESIGN SYSTEM
+   ELEVORA DESIGN SYSTEM - ENTERPRISE SAAS EDITION
    Tagline: Your Skills. Your Growth. Your Future.
    Color Palette:
    - Primary: #142B4A (Deep Navy Blue)
    - Secondary: #356AE6 (Royal Blue)
    - Accent: #EAF2FF (Soft Sky Blue)
    - Background: #FFFFFF (Clean White)
-   - Secondary Background: #F5F7FA (Light Gray)
-   - Text: #263445 (Dark Slate)
-   - Text Muted: #64748B (Slate Gray)
+   - Secondary Background: #F8FAFC (Modern Slate Light)
+   - Text Primary: #1E293B (Dark Slate)
+   - Text Muted: #64748B (Muted Gray)
+   - Borders: #E2E8F0
    - Success: #10B981 (Subtle Emerald Green)
    - Warning: #F59E0B (Warm Amber)
    - Danger: #EF4444 (Soft Coral)
@@ -21,21 +22,30 @@
     --elevora-secondary: #356AE6;
     --elevora-accent: #EAF2FF;
     --elevora-bg: #FFFFFF;
-    --elevora-bg-alt: #F5F7FA;
-    --elevora-text: #263445;
+    --elevora-bg-alt: #F8FAFC;
+    --elevora-text: #1E293B;
     --elevora-text-muted: #64748B;
     --elevora-border: #E2E8F0;
+    --elevora-border-hover: #CBD5E1;
     --elevora-success: #10B981;
     --elevora-warning: #F59E0B;
     --elevora-danger: #EF4444;
     --elevora-shadow-sm: 0 1px 3px rgba(20, 43, 74, 0.05), 0 1px 2px rgba(20, 43, 74, 0.03);
-    --elevora-shadow-md: 0 4px 12px rgba(20, 43, 74, 0.08);
-    --elevora-shadow-lg: 0 10px 25px rgba(20, 43, 74, 0.1);
+    --elevora-shadow-md: 0 4px 14px rgba(20, 43, 74, 0.08);
+    --elevora-shadow-lg: 0 10px 25px rgba(20, 43, 74, 0.12);
     --elevora-radius-sm: 8px;
     --elevora-radius-md: 12px;
     --elevora-radius-lg: 16px;
-    --elevora-radius-xl: 24px;
+    --elevora-radius-xl: 22px;
 }
+
+/* Hide Default Streamlit Chrome for Professional SaaS Look */
+#MainMenu { visibility: hidden !important; }
+footer { visibility: hidden !important; }
+header[data-testid="stHeader"] {
+    background: transparent !important;
+}
+.stDeployButton { display: none !important; }
 
 /* Global Container & Typography */
 .stApp {
@@ -48,22 +58,17 @@ h1, h2, h3, h4, h5, h6 {
     font-family: 'Plus Jakarta Sans', sans-serif !important;
     color: var(--elevora-primary) !important;
     font-weight: 700 !important;
-    letter-spacing: -0.02em !important;
+    letter-spacing: -0.025em !important;
 }
 
 p, span, div, label {
     color: var(--elevora-text);
 }
 
-/* Streamlit Header & Top Padding */
-header[data-testid="stHeader"] {
-    background: transparent !important;
-}
-
 .block-container {
     padding-top: 1.5rem !important;
-    padding-bottom: 3rem !important;
-    max-width: 1320px !important;
+    padding-bottom: 3.5rem !important;
+    max-width: 1340px !important;
 }
 
 /* Custom Elevora Card System */
@@ -79,7 +84,7 @@ header[data-testid="stHeader"] {
 
 .elevora-card:hover {
     box-shadow: var(--elevora-shadow-md);
-    border-color: #CBD5E1;
+    border-color: var(--elevora-border-hover);
 }
 
 .elevora-card-interactive {
@@ -92,18 +97,9 @@ header[data-testid="stHeader"] {
     border-color: var(--elevora-secondary);
 }
 
-.elevora-card-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 1rem;
-    padding-bottom: 0.75rem;
-    border-bottom: 1px solid var(--elevora-border);
-}
-
-/* Brand Gradient Hero */
+/* Brand Hero Banner */
 .elevora-hero {
-    background: linear-gradient(135deg, #142B4A 0%, #1A365D 50%, #204070 100%);
+    background: linear-gradient(135deg, #142B4A 0%, #1A365D 55%, #244673 100%);
     border-radius: var(--elevora-radius-xl);
     padding: 3.5rem 2.5rem;
     color: #FFFFFF !important;
@@ -128,48 +124,59 @@ header[data-testid="stHeader"] {
     margin-bottom: 1.5rem;
 }
 
+/* Professional Status Badges */
 .elevora-badge {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
     padding: 0.35rem 0.85rem;
     border-radius: 9999px;
     font-size: 0.8rem;
     font-weight: 600;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
+    letter-spacing: 0.02em;
 }
 
 .badge-primary {
     background: var(--elevora-accent);
     color: var(--elevora-secondary);
+    border: 1px solid rgba(53, 106, 230, 0.2);
 }
 
 .badge-success {
     background: #DCFCE7;
     color: #15803D;
+    border: 1px solid rgba(21, 128, 61, 0.2);
 }
 
 .badge-warning {
     background: #FEF3C7;
     color: #B45309;
+    border: 1px solid rgba(180, 83, 9, 0.2);
 }
 
 .badge-danger {
     background: #FEE2E2;
     color: #B91C1C;
+    border: 1px solid rgba(185, 28, 28, 0.2);
 }
 
-/* Metric Widgets */
+/* Metric Boxes */
 .elevora-metric-box {
     background: #FFFFFF;
     border: 1px solid var(--elevora-border);
     border-radius: var(--elevora-radius-md);
-    padding: 1.25rem;
+    padding: 1.25rem 1.4rem;
     box-shadow: var(--elevora-shadow-sm);
     text-align: left;
+    transition: all 0.2s ease;
+}
+
+.elevora-metric-box:hover {
+    box-shadow: var(--elevora-shadow-md);
+    border-color: var(--elevora-secondary);
 }
 
 .elevora-metric-title {
-    font-size: 0.875rem;
+    font-size: 0.825rem;
     color: var(--elevora-text-muted);
     font-weight: 600;
     text-transform: uppercase;
@@ -178,7 +185,7 @@ header[data-testid="stHeader"] {
 }
 
 .elevora-metric-value {
-    font-size: 2rem;
+    font-size: 2.1rem;
     font-weight: 800;
     color: var(--elevora-primary);
     line-height: 1.1;
@@ -192,9 +199,9 @@ header[data-testid="stHeader"] {
 
 /* Buttons */
 div.stButton > button {
-    background-color: var(--elevora-secondary) !important;
+    background: linear-gradient(180deg, #356AE6 0%, #2955C4 100%) !important;
     color: #FFFFFF !important;
-    border: none !important;
+    border: 1px solid #254DB3 !important;
     border-radius: var(--elevora-radius-sm) !important;
     font-weight: 600 !important;
     font-size: 0.95rem !important;
@@ -204,7 +211,7 @@ div.stButton > button {
 }
 
 div.stButton > button:hover {
-    background-color: #2554C7 !important;
+    background: linear-gradient(180deg, #2A58C7 0%, #1F429E 100%) !important;
     color: #FFFFFF !important;
     box-shadow: 0 4px 10px rgba(53, 106, 230, 0.35) !important;
     transform: translateY(-1px);
@@ -214,21 +221,26 @@ div.stButton > button:active {
     transform: translateY(0);
 }
 
-/* Secondary Button Style via key/markdown */
-button[kind="secondary"] {
-    background-color: #FFFFFF !important;
-    color: var(--elevora-primary) !important;
-    border: 1px solid var(--elevora-border) !important;
+/* Download Buttons */
+div.stDownloadButton > button {
+    background: #FFFFFF !important;
+    color: var(--elevora-secondary) !important;
+    border: 1.5px solid var(--elevora-secondary) !important;
+    border-radius: var(--elevora-radius-sm) !important;
+    font-weight: 600 !important;
+    padding: 0.65rem 1.25rem !important;
+    transition: all 0.2s ease !important;
     box-shadow: var(--elevora-shadow-sm) !important;
 }
 
-button[kind="secondary"]:hover {
-    background-color: var(--elevora-accent) !important;
-    border-color: var(--elevora-secondary) !important;
-    color: var(--elevora-secondary) !important;
+div.stDownloadButton > button:hover {
+    background: var(--elevora-accent) !important;
+    color: #1D429F !important;
+    border-color: #1D429F !important;
+    transform: translateY(-1px);
 }
 
-/* Form Inputs */
+/* Form Inputs & Focus Rings */
 .stTextInput input, .stTextArea textarea, .stSelectbox [data-baseweb="select"] {
     background-color: #FFFFFF !important;
     color: var(--elevora-text) !important;
@@ -251,14 +263,52 @@ label[data-testid="stWidgetLabel"] p {
     margin-bottom: 0.25rem !important;
 }
 
-/* Sidebar Styling */
+/* Sidebar Custom Styling */
 section[data-testid="stSidebar"] {
     background-color: #FFFFFF !important;
     border-right: 1px solid var(--elevora-border) !important;
 }
 
 section[data-testid="stSidebar"] .block-container {
-    padding-top: 2rem !important;
+    padding-top: 1.75rem !important;
+}
+
+/* Style Streamlit radio in Sidebar as Modern Menu Items */
+section[data-testid="stSidebar"] div[data-testid="stRadio"] > div {
+    gap: 6px !important;
+}
+
+section[data-testid="stSidebar"] div[data-testid="stRadio"] label {
+    background: transparent !important;
+    padding: 10px 14px !important;
+    border-radius: var(--elevora-radius-sm) !important;
+    font-size: 0.925rem !important;
+    font-weight: 600 !important;
+    color: var(--elevora-text) !important;
+    transition: all 0.15s ease !important;
+    border: 1px solid transparent !important;
+    cursor: pointer !important;
+}
+
+section[data-testid="stSidebar"] div[data-testid="stRadio"] label:hover {
+    background: var(--elevora-accent) !important;
+    color: var(--elevora-secondary) !important;
+}
+
+section[data-testid="stSidebar"] div[data-testid="stRadio"] label[data-checked="true"],
+section[data-testid="stSidebar"] div[data-testid="stRadio"] label:has(input:checked) {
+    background: var(--elevora-accent) !important;
+    color: var(--elevora-secondary) !important;
+    font-weight: 700 !important;
+    border-left: 3px solid var(--elevora-secondary) !important;
+}
+
+/* Hide Radio Circle inside sidebar */
+section[data-testid="stSidebar"] div[data-testid="stRadio"] input[type="radio"] {
+    display: none !important;
+}
+section[data-testid="stSidebar"] div[data-testid="stRadio"] [data-testid="stWidgetLabel"] {
+    display: none !important;
 }
 
 /* Tabs */
@@ -281,11 +331,46 @@ section[data-testid="stSidebar"] .block-container {
 
 /* Progress Bars */
 .stProgress > div > div > div > div {
-    background-color: var(--elevora-secondary) !important;
+    background: linear-gradient(90deg, #356AE6 0%, #10B981 100%) !important;
     border-radius: 999px;
 }
 
-/* Custom Step Indicator */
+/* Module Guidance Banner */
+.module-header {
+    background: #FFFFFF;
+    border: 1px solid var(--elevora-border);
+    border-radius: var(--elevora-radius-md);
+    padding: 1.5rem 1.75rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--elevora-shadow-sm);
+}
+
+.module-header h2 {
+    margin-bottom: 0.25rem !important;
+    font-size: 1.65rem !important;
+}
+
+.module-header p {
+    color: var(--elevora-text-muted);
+    font-size: 0.95rem;
+    margin-bottom: 0.75rem;
+}
+
+.module-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.85rem;
+    margin-top: 0.85rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--elevora-border);
+    font-size: 0.85rem;
+}
+
+.module-meta-item strong {
+    color: var(--elevora-primary);
+}
+
+/* Step Progress Stepper */
 .step-container {
     display: flex;
     justify-content: space-between;
@@ -323,7 +408,7 @@ section[data-testid="stSidebar"] .block-container {
     color: #FFFFFF;
 }
 
-/* Callout Note Boxes */
+/* Callout Info/Warning Boxes */
 .elevora-info-box {
     background-color: var(--elevora-accent);
     border-left: 4px solid var(--elevora-secondary);
@@ -333,15 +418,6 @@ section[data-testid="stSidebar"] .block-container {
     color: var(--elevora-primary);
 }
 
-.elevora-success-box {
-    background-color: #ECFDF5;
-    border-left: 4px solid var(--elevora-success);
-    border-radius: 0 var(--elevora-radius-sm) var(--elevora-radius-sm) 0;
-    padding: 1rem 1.25rem;
-    margin: 1rem 0;
-    color: #065F46;
-}
-
 .elevora-warning-box {
     background-color: #FFFBEB;
     border-left: 4px solid var(--elevora-warning);
@@ -349,38 +425,4 @@ section[data-testid="stSidebar"] .block-container {
     padding: 1rem 1.25rem;
     margin: 1rem 0;
     color: #92400E;
-}
-
-/* Module Guidance Banner */
-.module-header {
-    background: #FFFFFF;
-    border: 1px solid var(--elevora-border);
-    border-radius: var(--elevora-radius-md);
-    padding: 1.5rem;
-    margin-bottom: 1.5rem;
-    box-shadow: var(--elevora-shadow-sm);
-}
-
-.module-header h2 {
-    margin-bottom: 0.25rem !important;
-}
-
-.module-header p {
-    color: var(--elevora-text-muted);
-    font-size: 0.95rem;
-    margin-bottom: 0.75rem;
-}
-
-.module-meta-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 0.75rem;
-    margin-top: 0.75rem;
-    padding-top: 0.75rem;
-    border-top: 1px solid var(--elevora-border);
-    font-size: 0.85rem;
-}
-
-.module-meta-item strong {
-    color: var(--elevora-primary);
 }

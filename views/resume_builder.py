@@ -1,6 +1,6 @@
 """
-ELEVORA - Smart Resume Builder View
-Interactive form-based builder + Live PDF Generator (ReportLab) + LaTeX Editor (st_ace)
+ELEVORA - Smart Resume Builder View (Enterprise SaaS Edition)
+Guided Multi-Section Editor + Live PDF Engine + Template Switcher + LaTeX Studio
 """
 
 import streamlit as st
@@ -8,239 +8,300 @@ import json
 from streamlit_ace import st_ace
 from core.pdf_generator import generate_pdf_resume, generate_latex_resume
 from core.database import save_resume, get_profile
+from core.ui_components import render_top_header, render_step_progress, render_score_ring
+
+PRESET_PROFILES = {
+    "Computer Science Graduate": {
+        "personal": {
+            "full_name": "Aditya Verma",
+            "email": "aditya.verma@example.com",
+            "phone": "+91 98765 43210",
+            "location": "Bengaluru, India",
+            "linkedin": "linkedin.com/in/adityaverma",
+            "github": "github.com/adityaverma"
+        },
+        "summary": "High-performing Computer Science graduate with strong foundations in Data Structures, Algorithms, and Python backend engineering. Passionate about designing robust distributed microservices and scalable web applications.",
+        "skills": {
+            "Languages": "Python, Java, C++, SQL, JavaScript",
+            "Frameworks": "FastAPI, Flask, React, RESTful APIs",
+            "Databases & Tools": "PostgreSQL, SQLite, Git, GitHub, Docker, Linux",
+            "Core Competencies": "Object-Oriented Programming (OOP), Data Structures & Algorithms, Agile Development"
+        },
+        "education": [
+            {
+                "degree": "B.Tech in Computer Science and Engineering",
+                "institution": "National Institute of Technology",
+                "year": "2022 - 2026",
+                "score": "8.7 / 10.0 CGPA"
+            }
+        ],
+        "projects": [
+            {
+                "title": "ELEVORA - Career Intelligence & Resume Platform",
+                "tech_stack": "Python, Streamlit, NLP, ReportLab, SQLite",
+                "bullets": "Architected an intelligent career platform serving automated ATS scoring and skill gap analysis.\nEngineered multi-format document parsers handling PDF, DOCX, and TXT files.\nImplemented mock interview simulators with structured STAR answer feedback."
+            },
+            {
+                "title": "Distributed Task Scheduler API",
+                "tech_stack": "FastAPI, PostgreSQL, Redis, Docker",
+                "bullets": "Designed asynchronous job processing workers capable of handling 500+ concurrent requests.\nOptimized SQL queries with indexed foreign keys, reducing response latencies by 35%."
+            }
+        ],
+        "experience": [
+            {
+                "role": "Software Engineering Intern",
+                "company": "NextGen Cloud Labs",
+                "duration": "June 2025 - August 2025",
+                "bullets": "Engineered REST APIs and resolved 20+ backend regression defects in production.\nCollaborated in bi-weekly Agile sprints and participated in rigorous peer code reviews on GitHub."
+            }
+        ]
+    },
+    "Full-Stack Web Developer": {
+        "personal": {
+            "full_name": "Priya Sharma",
+            "email": "priya.sharma@example.com",
+            "phone": "+91 91234 56789",
+            "location": "Hyderabad, India",
+            "linkedin": "linkedin.com/in/priyasharma",
+            "github": "github.com/priyasharma"
+        },
+        "summary": "Creative Full-Stack Web Developer proficient in React, Node.js, and TypeScript. Experienced in building responsive, accessible client interfaces and secure RESTful backend architectures.",
+        "skills": {
+            "Frontend": "React, JavaScript (ES6+), TypeScript, HTML5, CSS3, Tailwind CSS",
+            "Backend": "Node.js, Express, REST APIs, JWT Authentication",
+            "Databases & Tools": "MongoDB, PostgreSQL, Git, Webpack, Postman",
+            "Core Competencies": "Responsive Web Design, State Management (Redux/Zustand), Web Accessibility"
+        },
+        "education": [
+            {
+                "degree": "B.E. in Information Technology",
+                "institution": "College of Engineering",
+                "year": "2022 - 2026",
+                "score": "8.4 / 10.0 CGPA"
+            }
+        ],
+        "projects": [
+            {
+                "title": "Collaborative Kanban Task Board",
+                "tech_stack": "React, Node.js, Socket.io, Tailwind CSS",
+                "bullets": "Built real-time synchronized drag-and-drop workspace supporting multi-user boards.\nImplemented JWT-based stateless authentication with secure HTTP-only refresh tokens."
+            }
+        ],
+        "experience": [
+            {
+                "role": "Frontend Developer Intern",
+                "company": "PixelCraft Studios",
+                "duration": "May 2025 - July 2025",
+                "bullets": "Refactored legacy UI components into reusable React design system components.\nImproved Core Web Vitals and reduced cumulative layout shifts by 40%."
+            }
+        ]
+    }
+}
 
 def show():
     user = st.session_state.user
     user_id = user["id"]
     profile = get_profile(user_id) or {}
 
-    # Module Explanation Guidance
-    st.markdown("""
-    <div class='module-header'>
-        <h2>📑 Smart Resume Builder</h2>
-        <p>Design an ATS-compliant, recruiter-ready resume tailored for campus placements and entry-level engineering roles.</p>
-        <div class='module-meta-grid'>
-            <div class='module-meta-item'><strong>Why You Need It:</strong> 75% of resumes are filtered out by ATS parsers before human review due to bad layout.</div>
-            <div class='module-meta-item'><strong>Input Required:</strong> Your education, technical competencies, projects, and achievements.</div>
-            <div class='module-meta-item'><strong>What You Get:</strong> Direct ATS-compliant PDF + Overleaf-compatible LaTeX source.</div>
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
+    render_top_header(
+        title="📑 Smart Resume Builder",
+        subtitle="Build ATS-compliant, recruiter-ready resumes tailored for placements and graduate engineering roles.",
+        badge="ATS Optimized",
+        badge_type="success"
+    )
 
-    # Initialize resume drafting state
+    # Initialize or update draft state
     if "draft_resume" not in st.session_state:
-        st.session_state.draft_resume = {
-            "personal": {
-                "full_name": profile.get("full_name") or user["username"].title(),
-                "email": user.get("email", ""),
-                "phone": profile.get("phone", "+91 98765 43210"),
-                "location": "Bengaluru, India",
-                "linkedin": "linkedin.com/in/yourprofile",
-                "github": "github.com/yourusername"
-            },
-            "summary": "Motivated Computer Science graduate with strong foundations in Python, Data Structures, and Web Development. Passionate about engineering scalable software solutions and eager to contribute to collaborative engineering teams.",
-            "skills": {
-                "Languages": "Python, Java, JavaScript, C++, SQL",
-                "Web & Frameworks": "React, Flask, FastAPI, HTML5, CSS3, REST APIs",
-                "Databases & Tools": "PostgreSQL, SQLite, Git, GitHub, Docker, Linux",
-                "Core Concepts": "Data Structures & Algorithms, Object-Oriented Programming (OOP), System Design basics"
-            },
-            "education": [
-                {
-                    "degree": "B.Tech in Computer Science and Engineering",
-                    "institution": "Institute of Technology & Science",
-                    "year": "2022 - 2026",
-                    "score": "8.6 / 10.0 CGPA"
-                }
-            ],
-            "projects": [
-                {
-                    "title": "ELEVORA - Career Intelligence Platform",
-                    "tech_stack": "Python, Streamlit, NLP, SQLite, ReportLab",
-                    "bullets": "Engineered an intelligent career platform serving automated ATS scoring and skill gap analysis.\nImplemented multi-format document parsers and custom PDF generation engines.\nDesigned role-specific mock interview simulations with structured STAR answer feedback."
-                },
-                {
-                    "title": "E-Commerce Microservice API",
-                    "tech_stack": "FastAPI, PostgreSQL, Docker, JWT",
-                    "bullets": "Architected RESTful endpoints for user authentication and order processing with JWT verification.\nOptimized SQL queries with indexed foreign keys, reducing response latencies by 30%."
-                }
-            ],
-            "experience": [
-                {
-                    "role": "Software Engineering Intern",
-                    "company": "Tech Innovators Lab",
-                    "duration": "June 2025 - August 2025",
-                    "bullets": "Developed automated test suites and resolved 15+ backend API regression defects.\nCollaborated in bi-weekly Agile sprints and conducted peer code reviews on GitHub."
-                }
-            ]
-        }
+        st.session_state.draft_resume = PRESET_PROFILES["Computer Science Graduate"]
 
+    # Pre-fill Selector Toolbar
+    toolbar_col1, toolbar_col2 = st.columns([2, 1])
+    with toolbar_col1:
+        chosen_preset = st.selectbox(
+            "Load Sample Profile (Optional Quick-Start):",
+            ["Keep Current Edits", "Computer Science Graduate", "Full-Stack Web Developer"]
+        )
+        if chosen_preset != "Keep Current Edits" and st.button(f"Load '{chosen_preset}' Data"):
+            st.session_state.draft_resume = PRESET_PROFILES[chosen_preset]
+            st.success(f"Loaded {chosen_preset} template!")
+            st.rerun()
+
+    with toolbar_col2:
+        template_name = st.selectbox(
+            "Select Resume Template:",
+            ["Modern ATS Clean", "Tech Minimalist", "Classic Academic"]
+        )
+
+    st.write("")
+
+    # Split Screen Builder
     builder_col, preview_col = st.columns([1, 1])
 
     # ----------------- LEFT: GUIDED FORM -----------------
     with builder_col:
-        st.subheader("Edit Resume Information")
+        st.markdown("<div class='elevora-card'>", unsafe_allow_html=True)
+        st.subheader("Resume Sections")
 
-        form_tab1, form_tab2, form_tab3, form_tab4, form_tab5, form_tab6 = st.tabs([
+        tab_contact, tab_summary, tab_skills, tab_edu, tab_proj, tab_exp = st.tabs([
             "Contact", "Summary", "Skills", "Education", "Projects", "Experience"
         ])
 
-        with form_tab1:
+        with tab_contact:
             st.session_state.draft_resume["personal"]["full_name"] = st.text_input(
                 "Full Name", value=st.session_state.draft_resume["personal"]["full_name"]
             )
-            col_e1, col_e2 = st.columns(2)
-            with col_e1:
+            c1, c2 = st.columns(2)
+            with c1:
                 st.session_state.draft_resume["personal"]["email"] = st.text_input(
-                    "Email", value=st.session_state.draft_resume["personal"]["email"]
+                    "Email Address", value=st.session_state.draft_resume["personal"]["email"]
                 )
-            with col_e2:
+            with c2:
                 st.session_state.draft_resume["personal"]["phone"] = st.text_input(
-                    "Phone", value=st.session_state.draft_resume["personal"]["phone"]
+                    "Phone Number", value=st.session_state.draft_resume["personal"]["phone"]
                 )
             st.session_state.draft_resume["personal"]["location"] = st.text_input(
-                "Location (City, Country)", value=st.session_state.draft_resume["personal"]["location"]
+                "Location (City, Country)", value=st.session_state.draft_resume["personal"].get("location", "Bengaluru, India")
             )
-            col_l1, col_l2 = st.columns(2)
-            with col_l1:
+            c3, c4 = st.columns(2)
+            with c3:
                 st.session_state.draft_resume["personal"]["linkedin"] = st.text_input(
-                    "LinkedIn URL", value=st.session_state.draft_resume["personal"]["linkedin"]
+                    "LinkedIn Profile", value=st.session_state.draft_resume["personal"].get("linkedin", "")
                 )
-            with col_l2:
+            with c4:
                 st.session_state.draft_resume["personal"]["github"] = st.text_input(
-                    "GitHub URL", value=st.session_state.draft_resume["personal"]["github"]
+                    "GitHub Profile", value=st.session_state.draft_resume["personal"].get("github", "")
                 )
 
-        with form_tab2:
+        with tab_summary:
             st.session_state.draft_resume["summary"] = st.text_area(
                 "Professional Summary / Career Objective",
                 value=st.session_state.draft_resume["summary"],
-                height=120,
-                help="Keep to 2-3 concise sentences highlighting core technical strengths and career direction."
+                height=130,
+                help="2-3 impactful sentences highlighting technical specialization and value proposition."
             )
 
-        with form_tab3:
-            st.caption("Categorize skills so recruiters and ATS bots can quickly spot relevant tools.")
-            skills_dict = st.session_state.draft_resume.get("skills", {})
+        with tab_skills:
+            st.caption("Group skills into categorized domains for fast human and ATS skimming.")
+            curr_skills = st.session_state.draft_resume.get("skills", {})
             st.session_state.draft_resume["skills"]["Languages"] = st.text_input(
-                "Programming Languages", value=skills_dict.get("Languages", "Python, Java, C++, SQL")
+                "Programming Languages", value=curr_skills.get("Languages", "Python, Java, C++, SQL")
             )
-            st.session_state.draft_resume["skills"]["Web & Frameworks"] = st.text_input(
-                "Frameworks & Web Tech", value=skills_dict.get("Web & Frameworks", "React, FastAPI, Flask, HTML/CSS")
+            st.session_state.draft_resume["skills"]["Frameworks & Web"] = st.text_input(
+                "Frameworks & Web Tech", value=curr_skills.get("Frameworks & Web", curr_skills.get("Web & Frameworks", "FastAPI, React, Flask, REST APIs"))
             )
             st.session_state.draft_resume["skills"]["Databases & Tools"] = st.text_input(
-                "Databases, Cloud & Tools", value=skills_dict.get("Databases & Tools", "PostgreSQL, Git, Docker, Linux")
+                "Databases, Cloud & Tools", value=curr_skills.get("Databases & Tools", "PostgreSQL, Git, Docker, Linux")
             )
-            st.session_state.draft_resume["skills"]["Core Concepts"] = st.text_input(
-                "Core Computer Science", value=skills_dict.get("Core Concepts", "Data Structures, Algorithms, OOP")
+            st.session_state.draft_resume["skills"]["Core Competencies"] = st.text_input(
+                "Core Computer Science", value=curr_skills.get("Core Competencies", curr_skills.get("Core Concepts", "Data Structures, Algorithms, OOP"))
             )
 
-        with form_tab4:
-            st.caption("Add your degrees or academic qualifications.")
+        with tab_edu:
             edu_list = st.session_state.draft_resume.get("education", [])
             for i, edu in enumerate(edu_list):
-                with st.expander(f"Education #{i+1}: {edu.get('degree', 'Degree')}", expanded=(i == 0)):
-                    edu["degree"] = st.text_input(f"Degree / Program #{i+1}", value=edu.get("degree", ""))
-                    edu["institution"] = st.text_input(f"College / University #{i+1}", value=edu.get("institution", ""))
-                    col_yr, col_sc = st.columns(2)
-                    with col_yr:
+                with st.expander(f"Degree #{i+1}: {edu.get('degree', 'Education')}", expanded=(i == 0)):
+                    edu["degree"] = st.text_input(f"Degree Program #{i+1}", value=edu.get("degree", ""))
+                    edu["institution"] = st.text_input(f"University / Institute #{i+1}", value=edu.get("institution", ""))
+                    col_y, col_s = st.columns(2)
+                    with col_y:
                         edu["year"] = st.text_input(f"Graduation Period #{i+1}", value=edu.get("year", ""))
-                    with col_sc:
-                        edu["score"] = st.text_input(f"CGPA / Percentage #{i+1}", value=edu.get("score", ""))
+                    with col_s:
+                        edu["score"] = st.text_input(f"Grade / CGPA #{i+1}", value=edu.get("score", ""))
 
-        with form_tab5:
-            st.caption("Include 2-3 significant technical projects. Use strong action verbs!")
+        with tab_proj:
+            st.caption("Add 2-3 key technical projects. Quantify achievements (%, numbers, speeds)!")
             proj_list = st.session_state.draft_resume.get("projects", [])
             for i, proj in enumerate(proj_list):
                 with st.expander(f"Project #{i+1}: {proj.get('title', 'Project')}", expanded=(i == 0)):
-                    proj["title"] = st.text_input(f"Project Title #{i+1}", value=proj.get("title", ""))
+                    proj["title"] = st.text_input(f"Project Name #{i+1}", value=proj.get("title", ""))
                     proj["tech_stack"] = st.text_input(f"Technologies Used #{i+1}", value=proj.get("tech_stack", ""))
-                    raw_bullets = proj.get("bullets", "")
-                    if isinstance(raw_bullets, list):
-                        raw_bullets = "\n".join(raw_bullets)
-                    proj["bullets"] = st.text_area(
-                        f"Bullet Points (one per line) #{i+1}",
-                        value=raw_bullets,
-                        height=100
-                    )
+                    raw_b = proj.get("bullets", "")
+                    if isinstance(raw_b, list):
+                        raw_b = "\n".join(raw_b)
+                    proj["bullets"] = st.text_area(f"Impact Bullets (one per line) #{i+1}", value=raw_b, height=100)
 
-        with form_tab6:
-            st.caption("Internships, part-time technical work, or open source contributions.")
+        with tab_exp:
+            st.caption("Internships, campus technical leadership, or freelance work.")
             exp_list = st.session_state.draft_resume.get("experience", [])
             for i, exp in enumerate(exp_list):
-                with st.expander(f"Experience #{i+1}: {exp.get('role', 'Role')}", expanded=(i == 0)):
-                    exp["role"] = st.text_input(f"Designation / Role #{i+1}", value=exp.get("role", ""))
+                with st.expander(f"Role #{i+1}: {exp.get('role', 'Experience')}", expanded=(i == 0)):
+                    exp["role"] = st.text_input(f"Title / Role #{i+1}", value=exp.get("role", ""))
                     exp["company"] = st.text_input(f"Company / Organization #{i+1}", value=exp.get("company", ""))
-                    exp["duration"] = st.text_input(f"Dates / Duration #{i+1}", value=exp.get("duration", ""))
-                    raw_bullets = exp.get("bullets", "")
-                    if isinstance(raw_bullets, list):
-                        raw_bullets = "\n".join(raw_bullets)
-                    exp["bullets"] = st.text_area(
-                        f"Responsibilities & Accomplishments #{i+1}",
-                        value=raw_bullets,
-                        height=100
-                    )
+                    exp["duration"] = st.text_input(f"Duration #{i+1}", value=exp.get("duration", ""))
+                    raw_b = exp.get("bullets", "")
+                    if isinstance(raw_b, list):
+                        raw_b = "\n".join(raw_b)
+                    exp["bullets"] = st.text_area(f"Accomplishments #{i+1}", value=raw_b, height=100)
 
         st.write("")
-        # Save resume to DB
-        resume_title = st.text_input("Resume Title for Saving", value=f"{st.session_state.draft_resume['personal']['full_name']} Resume")
-        if st.button("💾 Save Resume to Elevora"):
-            rid = save_resume(user_id, resume_title, "Modern ATS", st.session_state.draft_resume)
-            st.success(f"Resume saved successfully! (ID: {rid})")
+        # Save Button
+        save_title = st.text_input("Save Name", value=f"{st.session_state.draft_resume['personal']['full_name']} Resume")
+        if st.button("💾 Save Resume to Account Library"):
+            rid = save_resume(user_id, save_title, template_name, st.session_state.draft_resume)
+            st.success(f"Resume saved successfully! (Document ID: #{rid})")
+        st.markdown("</div>", unsafe_allow_html=True)
 
-    # ----------------- RIGHT: PREVIEW & EXPORT -----------------
+    # ----------------- RIGHT: PREVIEW & DOWNLOAD -----------------
     with preview_col:
-        st.subheader("Preview & Export")
+        st.markdown("<div class='elevora-card'>", unsafe_allow_html=True)
+        st.subheader("Live Document Preview & Export")
 
-        view_tab1, view_tab2 = st.tabs(["PDF Resume", "LaTeX Code (Overleaf)"])
+        prev_tab1, prev_tab2 = st.tabs(["PDF Download & Preview", "LaTeX Studio (Overleaf)"])
 
-        with view_tab1:
+        with prev_tab1:
             try:
-                pdf_bytes = generate_pdf_resume(st.session_state.draft_resume)
+                pdf_bytes = generate_pdf_resume(st.session_state.draft_resume, template_name=template_name)
+                
                 st.download_button(
-                    label="⬇️ Download ATS Resume (PDF)",
+                    label="⬇️ Download ATS-Formatted PDF",
                     data=pdf_bytes,
                     file_name=f"{st.session_state.draft_resume['personal']['full_name'].replace(' ', '_')}_Resume.pdf",
                     mime="application/pdf",
-                    key="dl_pdf_btn"
+                    key="builder_dl_pdf_btn"
                 )
-                st.success("✅ Clean ATS PDF ready for download!")
-                
-                # Summary card preview
+                st.success("✅ Pure-Python PDF generated cleanly (zero LaTeX installation needed)!")
+
+                # Live Visual Snapshot Card
+                p = st.session_state.draft_resume['personal']
                 st.markdown(f"""
-                <div class='elevora-card' style='background: white; border-top: 4px solid #142B4A;'>
-                    <h3 style='margin: 0; color: #142B4A;'>{st.session_state.draft_resume['personal']['full_name']}</h3>
-                    <p style='color: #64748B; font-size: 13px; margin: 4px 0 12px 0;'>
-                        {st.session_state.draft_resume['personal']['email']} | {st.session_state.draft_resume['personal']['phone']}
-                    </p>
-                    <hr style='border: 0; border-top: 1px solid #E2E8F0; margin: 8px 0;'/>
-                    <strong style='font-size: 13px;'>Summary</strong>
-                    <p style='font-size: 12px; color: #263445; line-height: 1.4;'>{st.session_state.draft_resume['summary']}</p>
-                    <strong style='font-size: 13px;'>Key Skills</strong>
-                    <p style='font-size: 12px; color: #263445;'>{st.session_state.draft_resume['skills'].get('Languages', '')}</p>
-                    <strong style='font-size: 13px;'>Projects</strong>
-                    <p style='font-size: 12px; color: #263445;'>{len(st.session_state.draft_resume.get('projects', []))} key projects documented</p>
+                <div style='background: #FAFAFA; border: 1px solid #CBD5E1; border-radius: 8px; padding: 22px; font-family: sans-serif; margin-top: 15px;'>
+                    <div style='text-align: center; border-bottom: 2px solid #356AE6; padding-bottom: 10px; margin-bottom: 12px;'>
+                        <h2 style='margin: 0; color: #142B4A; font-size: 20px; text-transform: uppercase;'>{p.get('full_name', '')}</h2>
+                        <div style='font-size: 11px; color: #64748B; margin-top: 4px;'>
+                            {p.get('email', '')} &bull; {p.get('phone', '')} &bull; {p.get('location', '')}
+                        </div>
+                    </div>
+                    <strong style='font-size: 11px; color: #142B4A; text-transform: uppercase;'>Summary</strong>
+                    <p style='font-size: 12px; color: #334155; margin: 2px 0 10px 0;'>{st.session_state.draft_resume.get('summary', '')}</p>
+                    <strong style='font-size: 11px; color: #142B4A; text-transform: uppercase;'>Education</strong>
+                    <div style='font-size: 12px; color: #334155; margin-bottom: 10px;'>
+                        {st.session_state.draft_resume.get('education', [{}])[0].get('degree', '')} &mdash; <i>{st.session_state.draft_resume.get('education', [{}])[0].get('institution', '')}</i>
+                    </div>
+                    <strong style='font-size: 11px; color: #142B4A; text-transform: uppercase;'>Technical Skills</strong>
+                    <div style='font-size: 11px; color: #334155;'>
+                        {st.session_state.draft_resume.get('skills', {}).get('Languages', '')}
+                    </div>
                 </div>
                 """, unsafe_allow_html=True)
+
             except Exception as e:
-                st.error(f"PDF generation error: {e}")
+                st.error(f"PDF build error: {e}")
 
-        with view_tab2:
+        with prev_tab2:
             latex_code = generate_latex_resume(st.session_state.draft_resume)
-            st.caption("Standard LaTeX source. You can copy this or download .tex to compile in Overleaf.")
-
             st.download_button(
                 label="⬇️ Download LaTeX (.tex) Source",
                 data=latex_code,
                 file_name="resume.tex",
                 mime="text/plain",
-                key="dl_tex_btn"
+                key="builder_dl_tex_btn"
             )
 
-            edited_latex = st_ace(
+            st_ace(
                 value=latex_code,
                 language="latex",
-                theme="chrome",
+                theme="monokai",
                 height=450,
-                key="latex_code_editor"
+                key="builder_latex_ace"
             )
+        st.markdown("</div>", unsafe_allow_html=True)

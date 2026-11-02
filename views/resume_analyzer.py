@@ -1,60 +1,54 @@
 """
-ELEVORA - AI Resume Analyzer View
-Upload PDF/DOCX or evaluate saved resumes with transparent 0-100 ATS scoring,
-section checking, and actionable improvement recommendations.
+ELEVORA - AI Resume Analyzer View (Enterprise SaaS Edition)
+Multi-format parsing, SVG radial score gauge, keyword categorization,
+and actionable before/after bullet point transformation.
 """
 
 import streamlit as st
 import json
-import plotly.graph_objects as go
 from core.resume_parser import parse_resume_file
 from core.ats_analyzer import analyze_resume_ats
 from core.database import save_analysis, get_user_resumes
+from core.ui_components import (
+    render_top_header,
+    render_score_ring,
+    render_skill_badges,
+    render_metric_card
+)
 
 def show():
     user = st.session_state.user
     user_id = user["id"]
 
-    # Module Explanation Guidance
-    st.markdown("""
-    <div class='module-header'>
-        <h2>🎯 AI Resume Analyzer & ATS Scorecard</h2>
-        <p>Audit your resume against industry ATS screening criteria, detect keyword coverage, and eliminate weak phrasing.</p>
-        <div class='module-meta-grid'>
-            <div class='module-meta-item'><strong>Why You Need It:</strong> Understand why automated screening bots approve or discard resumes.</div>
-            <div class='module-meta-item'><strong>Input Required:</strong> Upload your PDF or DOCX resume document.</div>
-            <div class='module-meta-item'><strong>What You Get:</strong> Explainable 0–100 score, section audit, keyword list, and actionable fixes.</div>
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
-
-    input_method = st.radio(
-        "Choose Analysis Source:",
-        ["Upload File (PDF / DOCX)", "Select from My Saved Resumes"],
-        horizontal=True
+    render_top_header(
+        title="🎯 AI Resume Analyzer & ATS Scorecard",
+        subtitle="Audit your resume against corporate applicant tracking systems, detect keywords, and eliminate weak phrasing.",
+        badge="Enterprise ATS Standard",
+        badge_type="primary"
     )
+
+    src_tab1, src_tab2 = st.tabs(["Upload Document (PDF / DOCX)", "Evaluate Saved Resume"])
 
     parsed_result = None
 
-    if input_method == "Upload File (PDF / DOCX)":
+    with src_tab1:
         uploaded_file = st.file_uploader(
-            "Upload your Resume (PDF, DOCX)",
+            "Upload Resume File (PDF, DOCX, TXT):",
             type=["pdf", "docx", "doc", "txt"],
-            help="Maximum 5MB file size. Plain ATS text will be extracted safely."
+            help="Your resume is parsed securely in-memory. Plain text and structure are extracted."
         )
-        if uploaded_file:
-            if st.button("🚀 Analyze Resume"):
-                with st.spinner("Extracting sections and analyzing ATS compatibility..."):
-                    parsed_result = parse_resume_file(uploaded_file)
-    else:
+        if uploaded_file and st.button("🚀 Analyze Uploaded Document", key="btn_analyze_upload"):
+            with st.spinner("Extracting sections, contact channels, and evaluating keywords..."):
+                parsed_result = parse_resume_file(uploaded_file)
+
+    with src_tab2:
         saved_resumes = get_user_resumes(user_id)
         if saved_resumes:
-            options = {f"{r['title']} (Created: {r['created_at'][:10]})": r for r in saved_resumes}
-            selected_label = st.selectbox("Choose Saved Resume:", list(options.keys()))
-            if st.button("🚀 Analyze Selected Resume"):
-                sel_res = options[selected_label]
+            options = {f"{r['title']} ({r['template_name']} &bull; {r['created_at'][:10]})": r for r in saved_resumes}
+            chosen_label = st.selectbox("Select Resume:", list(options.keys()))
+            if st.button("🚀 Analyze Selected Resume", key="btn_analyze_saved"):
+                sel_res = options[chosen_label]
                 data = json.loads(sel_res["data_json"])
-                # Synthesize text for analysis
                 raw_text = f"{data.get('summary', '')}\n"
                 for k, v in data.get("skills", {}).items():
                     raw_text += f"{k}: {v}\n"
@@ -73,13 +67,13 @@ def show():
                     "bullet_points": []
                 }
         else:
-            st.info("No saved resumes found. Upload a file above or create one in the Resume Builder.")
+            st.info("No saved resumes in your library yet. Upload a document above or use the Resume Builder.")
 
     # ----------------- DISPLAY SCORECARD -----------------
     if parsed_result:
         analysis = analyze_resume_ats(parsed_result)
-        
-        # Persist to database
+
+        # Save record
         save_analysis(
             user_id,
             parsed_result.get("filename", "resume.pdf"),
@@ -93,90 +87,96 @@ def show():
         st.write("")
         st.divider()
 
-        # Score Row
-        score_col1, score_col2 = st.columns([1, 1])
+        # Scorecard Overview
+        col_gauge, col_breakdown = st.columns([1, 2])
 
-        with score_col1:
+        with col_gauge:
+            render_score_ring(
+                score=analysis["overall_score"],
+                max_score=100,
+                label="Overall ATS Score",
+                tier=analysis["tier"]
+            )
             st.markdown(f"""
-            <div class='elevora-card' style='text-align: center; padding: 30px;'>
-                <div style='font-size: 14px; color: #64748B; font-weight: 600; text-transform: uppercase;'>Overall ATS Score</div>
-                <div style='font-size: 64px; font-weight: 800; color: {analysis["tier_color"]}; margin: 8px 0;'>
-                    {analysis["overall_score"]}<span style='font-size: 24px; color: #94A3B8;'>/100</span>
-                </div>
-                <span class='elevora-badge' style='background: {analysis["tier_color"]}20; color: {analysis["tier_color"]}; font-size: 14px; padding: 6px 14px;'>
-                    {analysis["tier"]}
-                </span>
-                <p style='color: #64748B; font-size: 13px; margin-top: 14px;'>
-                    Analyzed {analysis['word_count']} words &bull; Found {len(analysis['detected_skills'])} tech skills &bull; {analysis['action_verb_count']} strong action verbs
-                </p>
+            <div style='text-align: center; font-size: 12px; color: #64748B; margin-top: 8px;'>
+                {analysis['word_count']} words parsed &bull; {analysis['action_verb_count']} impact verbs &bull; {analysis['metric_count']} quantified results
             </div>
             """, unsafe_allow_html=True)
 
-        with score_col2:
-            st.markdown("<div class='elevora-card' style='padding: 24px;'>", unsafe_allow_html=True)
-            st.subheader("Category Breakdown")
+        with col_breakdown:
+            st.markdown("<div class='elevora-card'>", unsafe_allow_html=True)
+            st.subheader("ATS Screening Breakdown")
             
             for cat_key, cat_data in analysis["category_scores"].items():
                 pct = int((cat_data["score"] / cat_data["max"]) * 100)
                 st.write(f"**{cat_data['label']}**: {cat_data['score']}/{cat_data['max']} pts ({pct}%)")
                 st.progress(pct / 100.0)
                 st.caption(cat_data["description"])
-            
             st.markdown("</div>", unsafe_allow_html=True)
 
         st.write("")
 
-        # Skills & Missing Sections
-        detail1, detail2 = st.columns(2)
+        # Skills & Sections Audit
+        col_skills, col_struct = st.columns(2)
 
-        with detail1:
+        with col_skills:
             st.markdown("<div class='elevora-card'>", unsafe_allow_html=True)
-            st.subheader("Detected Technical & Core Skills")
+            st.subheader(f"Detected Competencies ({len(analysis['detected_skills'])})")
             if analysis["detected_skills"]:
-                skills_html = " ".join([f"<span class='elevora-badge badge-primary' style='margin: 3px;'>{s.title()}</span>" for s in analysis["detected_skills"]])
-                st.markdown(skills_html, unsafe_allow_html=True)
+                render_skill_badges(analysis["detected_skills"], badge_type="primary")
             else:
-                st.warning("No standard technical skills detected. Ensure technologies like Python, SQL, React, etc. are mentioned explicitly.")
+                st.warning("No standard technical skills detected. Mention core languages explicitly.")
             st.markdown("</div>", unsafe_allow_html=True)
 
-        with detail2:
+        with col_struct:
             st.markdown("<div class='elevora-card'>", unsafe_allow_html=True)
-            st.subheader("Structural Section Audit")
+            st.subheader("Section Heading Audit")
             if analysis["missing_sections"]:
-                st.error(f"Missing Essential Sections: {', '.join(analysis['missing_sections'])}")
-                st.caption("ATS software looks for standard headings like 'Skills', 'Projects', and 'Education' to extract data accurately.")
+                st.markdown("<div class='elevora-warning-box'><strong>Missing Sections:</strong> " + ", ".join(analysis["missing_sections"]) + "<br><small>ATS parsers look for standard headings to categorize information accurately.</small></div>", unsafe_allow_html=True)
             else:
-                st.success("✅ All core resume sections (Skills, Projects, Education, Experience) detected!")
+                st.markdown("<div class='elevora-card' style='background: #ECFDF5; border: 1px solid #10B981; padding: 12px;'><strong>✅ Structural Integrity:</strong> All core sections (Skills, Projects, Education, Experience) detected cleanly.</div>", unsafe_allow_html=True)
             st.markdown("</div>", unsafe_allow_html=True)
 
         st.write("")
 
-        # Actionable Suggestions & Weak Phrasing
+        # Actionable Suggestions
         st.subheader("📋 Actionable Improvement Checklist")
         for i, tip in enumerate(analysis["suggestions"]):
             st.markdown(f"""
             <div class='elevora-card' style='padding: 12px 18px; margin-bottom: 8px; border-left: 4px solid #356AE6;'>
-                <strong>Fix #{i+1}:</strong> {tip}
+                <strong>Action #{i+1}:</strong> {tip}
             </div>
             """, unsafe_allow_html=True)
 
-        if analysis["weak_bullet_issues"]:
-            st.subheader("⚠️ Weak Phrasing Found")
-            for issue in analysis["weak_bullet_issues"]:
-                st.markdown(f"""
-                <div class='elevora-warning-box'>
-                    {issue}
-                </div>
-                """, unsafe_allow_html=True)
-
-        # Direct CTA to next steps
+        # Before & After Bullet Point Examples
         st.write("")
-        btn_c1, btn_c2 = st.columns([1, 1])
-        with btn_c1:
-            if st.button("&rarr; Compare with Target Job (Job Matching)", key="goto_job_match"):
+        st.subheader("✨ Bullet Point Transformation (Before vs. After)")
+        st.markdown("""
+        <div style='display: grid; grid-template-columns: 1fr 1fr; gap: 15px;'>
+            <div class='elevora-card' style='background: #FFF5F5; border-color: #FEB2B2;'>
+                <span class='elevora-badge badge-danger'>❌ Before (Weak / Passive)</span>
+                <p style='color: #742A2A; font-size: 13px; margin-top: 8px;'>
+                    "Worked on a web application for booking flights and helped team with testing."
+                </p>
+                <div style='font-size: 11px; color: #9B2C2C;'>Lacks action verbs, specific tech stack, and measurable impact.</div>
+            </div>
+            <div class='elevora-card' style='background: #F0FFF4; border-color: #9AE6B4;'>
+                <span class='elevora-badge badge-success'>✅ After (Strong / Quantified)</span>
+                <p style='color: #22543D; font-size: 13px; margin-top: 8px;'>
+                    "Engineered flight booking microservices using Python & FastAPI; authored unit tests covering 90% of endpoints, decreasing checkout latency by 25%."
+                </p>
+                <div style='font-size: 11px; color: #276749;'>Includes strong action verb ('Engineered'), tech stack, and numerical results.</div>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+        st.write("")
+        col_c1, col_c2 = st.columns([1, 1])
+        with col_c1:
+            if st.button("&rarr; Match With Target Job Description", key="btn_goto_job_match"):
                 st.session_state.page = "job_matching"
                 st.rerun()
-        with btn_c2:
-            if st.button("&rarr; Edit Resume in Builder", key="goto_builder"):
+        with col_c2:
+            if st.button("&rarr; Edit & Improve in Resume Builder", key="btn_goto_builder"):
                 st.session_state.page = "resume_builder"
                 st.rerun()
