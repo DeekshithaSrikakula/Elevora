@@ -15,9 +15,9 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-elevora-border">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        {/* Brand Logo */}
-        <Link to={isAuthenticated ? "/dashboard" : "/"} className="flex items-center space-x-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-elevora-navy to-elevora-blue flex items-center justify-center text-white shadow-md shadow-elevora-blue/20">
+        {/* Brand Logo - Always links to Landing Page */}
+        <Link to="/" className="flex items-center space-x-3 group">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-elevora-navy to-elevora-blue flex items-center justify-center text-white shadow-md shadow-elevora-blue/20 group-hover:scale-105 transition">
             <Sparkles className="w-5 h-5" />
           </div>
           <div>
@@ -29,10 +29,13 @@ export default function Navbar() {
         </Link>
 
         {/* Navigation links & User actions */}
-        <div className="flex items-center space-x-3 sm:space-x-4">
+        <div className="flex items-center space-x-2 sm:space-x-4">
           {isAuthenticated ? (
             <>
               <div className="hidden md:flex items-center space-x-1">
+                <Link to="/" className="px-3 py-2 text-sm font-semibold text-elevora-slate hover:text-elevora-blue rounded-lg hover:bg-slate-100 transition">
+                  Overview
+                </Link>
                 <Link to="/dashboard" className="px-3 py-2 text-sm font-semibold text-elevora-slate hover:text-elevora-blue rounded-lg hover:bg-slate-100 transition">
                   Dashboard
                 </Link>

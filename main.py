@@ -38,7 +38,7 @@ from core.database import (
 )
 from core.auth import register_user, authenticate_user
 from core.skills_data import SKILLS_TAXONOMY
-from core.resume_parser import parse_resume_file
+from core.resume_parser import parse_resume_file, parse_resume_bytes
 from core.ats_analyzer import analyze_resume_ats
 from core.job_matcher import extract_job_skills, calculate_skill_gap
 from core.pdf_generator import generate_pdf_resume, generate_latex_resume
@@ -258,12 +258,14 @@ def api_export_latex(req: ResumeSaveRequest):
 @app.post("/api/resume/analyze-file")
 async def api_analyze_file(file: UploadFile = File(...), user_id: int = Depends(get_current_user_id)):
     try:
-        parsed_result = parse_resume_file(file)
+        file_bytes = await file.read()
+        filename = file.filename or "resume.pdf"
+        parsed_result = parse_resume_bytes(file_bytes, filename)
         analysis = analyze_resume_ats(parsed_result)
 
         aid = save_analysis(
             user_id,
-            parsed_result.get("filename", file.filename),
+            filename,
             analysis["overall_score"],
             analysis["detected_skills"],
             analysis["missing_sections"],
@@ -271,7 +273,7 @@ async def api_analyze_file(file: UploadFile = File(...), user_id: int = Depends(
             analysis["suggestions"]
         )
         analysis["analysis_id"] = aid
-        analysis["filename"] = file.filename
+        analysis["filename"] = filename
         return analysis
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to analyze resume: {str(e)}")

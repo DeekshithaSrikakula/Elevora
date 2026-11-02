@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 
 export default function Landing() {
-  const { loginAsDemo } = useAuth();
+  const { isAuthenticated, user, loginAsDemo } = useAuth();
   const navigate = useNavigate();
 
   const handleDemo = () => {
@@ -48,20 +48,41 @@ export default function Landing() {
 
           {/* CTA Buttons */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-md mx-auto mb-16">
-            <Link
-              to="/register"
-              className="w-full sm:w-auto bg-elevora-blue hover:bg-elevora-blueDark text-white px-8 py-3.5 rounded-xl text-base font-bold shadow-lg shadow-elevora-blue/25 hover:shadow-xl transition flex items-center justify-center space-x-2"
-            >
-              <Rocket className="w-5 h-5" />
-              <span>Start Free &bull; No Credit Card</span>
-            </Link>
-            <button
-              onClick={handleDemo}
-              className="w-full sm:w-auto bg-slate-100 hover:bg-slate-200 text-elevora-navy border border-slate-300 px-8 py-3.5 rounded-xl text-base font-bold transition flex items-center justify-center space-x-2"
-            >
-              <Play className="w-4 h-4 text-elevora-blue" />
-              <span>Explore Live Demo (1-Click)</span>
-            </button>
+            {isAuthenticated ? (
+              <>
+                <Link
+                  to="/dashboard"
+                  className="w-full sm:w-auto bg-elevora-blue hover:bg-elevora-blueDark text-white px-8 py-3.5 rounded-xl text-base font-bold shadow-lg shadow-elevora-blue/25 hover:shadow-xl transition flex items-center justify-center space-x-2"
+                >
+                  <Rocket className="w-5 h-5" />
+                  <span>Go to Candidate Dashboard</span>
+                </Link>
+                <Link
+                  to="/builder"
+                  className="w-full sm:w-auto bg-slate-100 hover:bg-slate-200 text-elevora-navy border border-slate-300 px-8 py-3.5 rounded-xl text-base font-bold transition flex items-center justify-center space-x-2"
+                >
+                  <FileText className="w-4 h-4 text-elevora-blue" />
+                  <span>Resume Builder</span>
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/register"
+                  className="w-full sm:w-auto bg-elevora-blue hover:bg-elevora-blueDark text-white px-8 py-3.5 rounded-xl text-base font-bold shadow-lg shadow-elevora-blue/25 hover:shadow-xl transition flex items-center justify-center space-x-2"
+                >
+                  <Rocket className="w-5 h-5" />
+                  <span>Start Free &bull; No Credit Card</span>
+                </Link>
+                <button
+                  onClick={handleDemo}
+                  className="w-full sm:w-auto bg-slate-100 hover:bg-slate-200 text-elevora-navy border border-slate-300 px-8 py-3.5 rounded-xl text-base font-bold transition flex items-center justify-center space-x-2"
+                >
+                  <Play className="w-4 h-4 text-elevora-blue" />
+                  <span>Explore Live Demo (1-Click)</span>
+                </button>
+              </>
+            )}
           </div>
 
           {/* Proof Highlights */}

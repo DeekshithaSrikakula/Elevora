@@ -29,12 +29,32 @@ except ImportError:
     HAS_DOCX = False
 
 SECTION_PATTERNS = {
-    "summary": [r"summary", r"profile", r"about\s*me", r"career\s*objective", r"professional\s*summary"],
-    "education": [r"education", r"academic\s*background", r"qualifications", r"academic\s*credentials"],
-    "experience": [r"experience", r"work\s*experience", r"employment\s*history", r"internships?", r"professional\s*experience"],
-    "skills": [r"skills?", r"technical\s*skills?", r"technologies", r"core\s*competencies", r"tools\s*&\s*technologies"],
-    "projects": [r"projects?", r"academic\s*projects?", r"personal\s*projects?", r"key\s*projects?"],
-    "certifications": [r"certifications?", r"certificates?", r"courses?", r"licenses?"]
+    "summary": [
+        r"summary", r"profile", r"about\s*me", r"career\s*objective", r"professional\s*summary",
+        r"executive\s*summary", r"overview", r"personal\s*statement", r"objective"
+    ],
+    "education": [
+        r"education", r"academic\s*background", r"qualifications", r"academic\s*credentials",
+        r"academics", r"academic\s*history", r"educational\s*qualifications", r"degrees?", r"colleges?"
+    ],
+    "experience": [
+        r"experience", r"work\s*experience", r"employment\s*history", r"internships?",
+        r"professional\s*experience", r"work\s*history", r"practical\s*experience", r"industry\s*experience",
+        r"career\s*history", r"training", r"work\s*summary"
+    ],
+    "skills": [
+        r"skills?", r"technical\s*skills?", r"technologies", r"core\s*competencies",
+        r"tools\s*(&|and)\s*technologies", r"technical\s*expertise", r"skill\s*set", r"areas\s*of\s*expertise",
+        r"languages\s*(&|and)\s*frameworks", r"computer\s*skills", r"proficiencies", r"technical\s*summary"
+    ],
+    "projects": [
+        r"projects?", r"academic\s*projects?", r"personal\s*projects?", r"key\s*projects?",
+        r"technical\s*projects?", r"project\s*work", r"selected\s*projects?", r"capstone"
+    ],
+    "certifications": [
+        r"certifications?", r"certificates?", r"courses?", r"licenses?",
+        r"credentials", r"online\s*certifications?"
+    ]
 }
 
 def extract_text_from_pdf(file_bytes: bytes) -> str:
@@ -80,22 +100,13 @@ def extract_text_from_docx(file_bytes: bytes) -> str:
     except Exception:
         return ""
 
-def parse_resume_file(uploaded_file) -> Dict[str, Any]:
-    """
-    Main entry point for parsing uploaded resume.
-    Accepts a Streamlit UploadedFile or file-like object with .name and .read().
-    Returns parsed dictionary containing:
-    - raw_text
-    - contact_info (email, phone, links)
-    - detected_sections
-    - bullet_points
-    """
-    filename = getattr(uploaded_file, "name", "resume.pdf").lower()
-    file_bytes = uploaded_file.read()
+def parse_resume_bytes(file_bytes: bytes, filename: str = "resume.pdf") -> Dict[str, Any]:
+    """Parses raw resume bytes into structured dictionary."""
+    fname = (filename or "resume.pdf").lower()
 
-    if filename.endswith(".pdf"):
+    if fname.endswith(".pdf"):
         raw_text = extract_text_from_pdf(file_bytes)
-    elif filename.endswith((".docx", ".doc")):
+    elif fname.endswith((".docx", ".doc")):
         raw_text = extract_text_from_docx(file_bytes)
     else:
         try:
@@ -108,7 +119,7 @@ def parse_resume_file(uploaded_file) -> Dict[str, Any]:
     bullet_points = extract_bullet_points(raw_text)
 
     return {
-        "filename": getattr(uploaded_file, "name", "resume.pdf"),
+        "filename": filename,
         "raw_text": raw_text,
         "contact_info": contact_info,
         "sections": detected_sections,
@@ -116,6 +127,39 @@ def parse_resume_file(uploaded_file) -> Dict[str, Any]:
         "char_count": len(raw_text),
         "word_count": len(raw_text.split())
     }
+
+def parse_resume_file(uploaded_file) -> Dict[str, Any]:
+    """
+    Main entry point for parsing uploaded resume.
+    Supports FastAPI UploadFile, Streamlit file objects, and file-like buffers.
+    """
+    filename = getattr(uploaded_file, "filename", None) or getattr(uploaded_file, "name", "resume.pdf")
+
+    # Read bytes safely
+    if hasattr(uploaded_file, "file") and hasattr(uploaded_file.file, "read"):
+        file_bytes = uploaded_file.file.read()
+    elif hasattr(uploaded_file, "read"):
+        content = uploaded_file.read()
+        import inspect
+        if inspect.iscoroutine(content):
+            import asyncio
+            try:
+                loop = asyncio.get_event_loop()
+                if loop.is_running():
+                    # Running in existing event loop
+                    import nest_asyncio
+                    nest_asyncio.apply()
+                    file_bytes = loop.run_until_complete(content)
+                else:
+                    file_bytes = loop.run_until_complete(content)
+            except Exception:
+                file_bytes = asyncio.run(content)
+        else:
+            file_bytes = content
+    else:
+        file_bytes = b""
+
+    return parse_resume_bytes(file_bytes, filename)
 
 def extract_contact_info(text: str) -> Dict[str, str]:
     """Extracts email, phone number, and professional URLs."""
