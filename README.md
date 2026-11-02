@@ -7,54 +7,57 @@
 
 ## 📌 1. Overview
 
-**ELEVORA** is an end-to-end career intelligence and placement readiness SaaS platform designed specifically for students, fresh graduates, and junior engineers. ELEVORA transforms academic backgrounds and technical skills into compelling, ATS-compliant resumes, identifies exact job requirements, highlights skill gaps, generates weekly learning roadmaps with free curated resources, and provides mock interview preparation with structured STAR feedback.
+**ELEVORA** is an end-to-end career intelligence and placement readiness SaaS platform designed specifically for students, fresh graduates, and junior engineers. Built as a high-performance **FastAPI full-stack application**, Elevora transforms academic backgrounds and technical skills into compelling, ATS-compliant resumes, identifies exact job requirements, highlights skill gaps, generates weekly learning roadmaps with free curated resources, and provides mock interview preparation with structured STAR feedback.
 
 ---
 
 ## 🚀 2. Key Modules & Features
 
 ### 📑 Module 1: Smart Resume Builder
-* **Guided Step-by-Step Form:** Sections for Personal Info, Professional Summary, Education, Technical & Soft Skills, Projects, and Work Experience/Internships.
-* **Direct ATS PDF Export:** Generates clean, standardized ATS resumes using pure Python (`ReportLab`) with zero LaTeX installation dependencies.
-* **Overleaf-Compatible LaTeX Generation:** Provides clean LaTeX source code and in-browser editor (`streamlit-ace`) with `.tex` export.
-* **Save & Retrieve:** Persistent storage of multiple resume versions in SQLite.
+* **Guided Multi-Section Form:** Structured tabs for Personal Details, Professional Summary, Technical Skills, Education, Projects, and Work Experience.
+* **Instant Profile Presets:** One-click pre-fills (*Computer Science Graduate*, *Full-Stack Web Developer*) for rapid drafting.
+* **Direct ATS PDF Export:** Pure-Python PDF generation via `ReportLab` — works everywhere with zero LaTeX installation crashes.
+* **Overleaf-Compatible LaTeX Source:** View, edit, and copy clean `.tex` code for Overleaf.
+* **Persistent Library:** Save, download, and delete multiple resume versions.
 
 ### 🎯 Module 2: AI Resume Analyzer & ATS Scorecard
-* **Multi-Format Parsing:** Extracts text, sections, and contact channels from PDF, DOCX, and TXT resumes.
-* **Explainable 0–100 ATS Score:** Transparent breakdown across 4 key pillars:
+* **Multi-Format Parsing:** Drag-and-drop ingestion of PDF, DOCX, and TXT resumes.
+* **Explainable 0–100 ATS Score:**
   1. *Structure & Section Completeness (25 pts)*
   2. *Contact & Portfolio Links (15 pts)*
   3. *Skills Density & Industry Keywords (30 pts)*
   4. *Action Verbs & Quantifiable Results (30 pts)*
-* **Actionable Recommendations:** Specific alerts for missing sections, weak passive phrasing, and keyword deficits.
+* **Actionable Recommendations:** Highlights detected technical skills, flags missing headings, alerts to passive phrasing, and provides an improvement checklist.
 
-### 🔍 Module 3: Job Description & Skill Gap Analyzer
-* **Job Requirement Extraction:** Identifies mandatory skills, preferred tools, experience level, and educational expectations.
-* **Skill Gap Calculation:** Compares candidate competencies against job expectations using weighted match scoring (70% mandatory / 30% preferred).
-* **Interactive Visualizations:** Plotly donut and distribution charts comparing matched vs. missing skills.
-* **Priority Categorization:** High-priority (mandatory baseline), Medium-priority (applied tools), and Low-priority (bonus) skill classification.
+### 🔍 Module 3: Job Intelligence & Dual-Vector Skill Gap Analyzer
+* **Job Requirement Extraction:** Scans job descriptions and identifies mandatory skills, preferred tools, and qualifications.
+* **Weighted Match Scoring:** 70% weight on mandatory skills + 30% weight on preferred skills.
+* **Visual Breakdown:** Categorized badges displaying **Matching Skills** (possessed) vs. **Missing Skills** (to learn).
+* **Priority Classification:** High-priority (mandatory baseline), Medium-priority (applied tools), and Low-priority (differentiator).
+* **1-Click Roadmap Handoff:** Instantly generates a learning roadmap for any missing skill.
 
 ### 🗺️ Module 4: Personalized Learning Roadmaps
-* **3-Phase Structured Curriculum:** Week 1 Foundations, Weeks 2-3 Applied Projects, Week 4 Capstone Portfolio Proof.
+* **3-Phase Structured Curriculum:** Week 1 Foundations, Weeks 2-3 Applied Practice, Week 4 Capstone Portfolio Proof.
 * **Curated Free Resources:** Official documentation links, high-quality free video tutorials, and interactive exercises.
 * **Milestone Progress Tracking:** Interactive checkboxes with database persistence to track skill mastery.
 
-### 🎙️ Module 5: Mock Interview Preparation
-* **Role-Specific Question Bank:** Curated technical & HR behavioral questions for Software Engineers, Full-Stack Developers, Data Scientists, and Freshers.
-* **STAR Evaluation Engine:** Heuristic evaluation scoring length, technical keywords, structured reasoning, and action-result alignment.
-* **Instant Constructive Feedback:** Identifies strengths, suggests missed terminology, and provides expert model answers.
+### 🎙️ Module 5: Mock Interview Preparation Room
+* **Domain Question Banks:** Technical and behavioral questions for *Software Engineers*, *Full-Stack Developers*, *Data Scientists / ML Engineers*, and *HR Campus Rounds*.
+* **STAR Evaluation Engine:** Evaluates student answers against technical keywords, word count, clarity, and STAR (Situation, Task, Action, Result) methodology.
+* **Instant Scoring & Model Answers:** Provides an interview readiness score (0–100), highlighted strengths, suggested keywords, and expert reference answers.
 
 ### 📊 Module 6: Personal Career Dashboard
-* **Dynamic Placement Metrics:** Live tracking of resumes built, latest ATS score, job match percentage, and active roadmap progress.
-* **Smart Next Action Guidance:** Direct pointers guiding the student toward the next high-leverage task.
+* **Dynamic Placement Metrics:** Live tracking of resumes built, latest ATS score, job match percentage, and active roadmap milestones.
+* **Placement Readiness Index:** Composite readiness gauge synthesized from ATS compatibility, job fit, and mock interview attempts.
+* **Recommended Next Action:** Guides students step-by-step through their placement preparation.
 
 ---
 
 ## 🛠️ 3. Technology Stack
 
-* **Frontend:** Streamlit 1.53+, Streamlit-Ace, Plotly Express
-* **UI/UX Design System:** Custom CSS (`assets/css/style.css`) with Elevora Navy (`#142B4A`) and Royal Blue (`#356AE6`) SaaS styling
-* **Backend:** Python 3.11+, Modular MVC architecture
+* **Backend:** FastAPI (Python 3.11+), Pydantic, Uvicorn
+* **Frontend:** Modern Single-Page SaaS Application (HTML5, Tailwind CSS, Chart.js, Lucide Icons, Vanilla JS)
+* **API Documentation:** Interactive Swagger UI at `http://localhost:8000/docs`
 * **Database:** SQLite (`data/elevora.db`) with relational integrity
 * **Document Processing:** `reportlab`, `pdfplumber`, `PyPDF2`, `python-docx`
 * **NLP & Matching:** Regex pattern tokenization, keyword density algorithms, TF-IDF cosine similarity principles
@@ -67,15 +70,14 @@
 ```
 ELEVORA/
 │
-├── app.py                      # Main entry point & session router
+├── main.py                     # FastAPI application & REST API routes
 ├── requirements.txt            # Python dependencies
 ├── .env.example                # Environment variables template
 ├── .gitignore                  # Git ignore rules
 ├── README.md                   # Complete documentation
 │
-├── assets/
-│   └── css/
-│       └── style.css           # Elevora Design System (#142B4A / #356AE6)
+├── static/                     # Modern Single-Page SaaS Frontend
+│   └── index.html              # Full UI (Tailwind, Chart.js, Lucide Icons)
 │
 ├── core/                       # Backend Logic & Engines
 │   ├── auth.py                 # PBKDF2-HMAC salted password security
@@ -86,18 +88,8 @@ ELEVORA/
 │   ├── job_matcher.py          # Skill gap & match percentage engine
 │   ├── pdf_generator.py        # ReportLab ATS PDF & LaTeX generators
 │   ├── roadmap_engine.py       # Personalized 3-phase curriculum builder
-│   └── interview_engine.py     # Mock interview simulator & evaluator
-│
-├── views/                      # UI Views
-│   ├── landing.py              # SaaS landing page with feature cards
-│   ├── auth_page.py            # Secure Login & Registration
-│   ├── dashboard.py            # Dynamic career dashboard
-│   ├── resume_builder.py       # Step-by-step form + PDF/LaTeX export
-│   ├── resume_analyzer.py      # ATS score gauge & section audit
-│   ├── job_matching.py         # Job description & skill gap analyzer
-│   ├── learning_roadmap.py     # Milestone checklist & resource hub
-│   ├── interview_prep.py       # Mock interview simulator & history
-│   └── profile.py              # Career targets & saved resumes library
+│   ├── interview_engine.py     # Mock interview simulator & evaluator
+│   └── ui_components.py        # Shared visual component definitions
 │
 └── data/
     └── elevora.db              # SQLite relational database (auto-created)
@@ -105,28 +97,20 @@ ELEVORA/
 
 ---
 
-## ⚡ 5. Setup & Installation
+## ⚡ 5. Setup & Running
 
-### Step 1: Clone or Open Project
+### Step 1: Install Dependencies
 ```bash
 cd E:\ELEVORA
-```
-
-### Step 2: Install Dependencies
-```bash
 pip install -r requirements.txt
 ```
 
-### Step 3: Run the Application
+### Step 2: Start ELEVORA
 ```bash
-streamlit run app.py
+python main.py
 ```
-Open your browser at `http://localhost:8501`.
+*(Or `uvicorn main:app --reload --port 8000`)*
 
----
-
-## 🔒 6. Security & Data Integrity
-
-* **Zero Hardcoded Secrets:** Configurable via `.env` with fallback to native NLP engines.
-* **Password Hashing:** Standard library `hashlib.pbkdf2_hmac` with unique 16-byte random salt per user.
-* **Isolated Data Access:** Resumes and analyses are linked strictly to the authenticated `user_id`.
+Open your browser at:
+* 🌐 **Web Application:** **`http://localhost:8000`**
+* 📚 **Interactive Swagger API Docs:** **`http://localhost:8000/docs`**
