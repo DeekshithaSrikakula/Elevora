@@ -7,7 +7,7 @@
 
 ## 📌 1. Overview
 
-**ELEVORA** is an end-to-end career intelligence and placement readiness SaaS platform designed specifically for students, fresh graduates, and junior engineers. Built as a high-performance **FastAPI full-stack application**, Elevora transforms academic backgrounds and technical skills into compelling, ATS-compliant resumes, identifies exact job requirements, highlights skill gaps, generates weekly learning roadmaps with free curated resources, and provides mock interview preparation with structured STAR feedback.
+**ELEVORA** is an end-to-end career intelligence and placement readiness SaaS platform designed specifically for students, fresh graduates, and junior engineers. Built as a high-performance **FastAPI full-stack application**, Elevora transforms academic backgrounds and technical skills into compelling, ATS-compliant resumes, identifies exact job requirements, highlights skill gaps, and generates weekly learning roadmaps with free curated resources.
 
 ---
 
@@ -41,14 +41,9 @@
 * **Curated Free Resources:** Official documentation links, high-quality free video tutorials, and interactive exercises.
 * **Milestone Progress Tracking:** Interactive checkboxes with database persistence to track skill mastery.
 
-### 🎙️ Module 5: Mock Interview Preparation Room
-* **Domain Question Banks:** Technical and behavioral questions for *Software Engineers*, *Full-Stack Developers*, *Data Scientists / ML Engineers*, and *HR Campus Rounds*.
-* **STAR Evaluation Engine:** Evaluates student answers against technical keywords, word count, clarity, and STAR (Situation, Task, Action, Result) methodology.
-* **Instant Scoring & Model Answers:** Provides an interview readiness score (0–100), highlighted strengths, suggested keywords, and expert reference answers.
-
-### 📊 Module 6: Personal Career Dashboard
+### 📊 Module 5: Personal Career Dashboard
 * **Dynamic Placement Metrics:** Live tracking of resumes built, latest ATS score, job match percentage, and active roadmap milestones.
-* **Placement Readiness Index:** Composite readiness gauge synthesized from ATS compatibility, job fit, and mock interview attempts.
+* **Placement Readiness Index:** Composite readiness gauge synthesized from ATS compatibility (50%) and target job skill match (50%).
 * **Recommended Next Action:** Guides students step-by-step through their placement preparation.
 
 ---
@@ -88,7 +83,6 @@ ELEVORA/
 │   ├── job_matcher.py          # Skill gap & match percentage engine
 │   ├── pdf_generator.py        # ReportLab ATS PDF & LaTeX generators
 │   ├── roadmap_engine.py       # Personalized 3-phase curriculum builder
-│   ├── interview_engine.py     # Mock interview simulator & evaluator
 │   └── ui_components.py        # Shared visual component definitions
 │
 └── data/

@@ -335,26 +335,3 @@ def update_roadmap_milestone(roadmap_id, user_id, updated_milestones):
     """, (json.dumps(updated_milestones), status, roadmap_id, user_id))
     conn.commit()
     conn.close()
-
-# ----------------- Interview Sessions Helpers -----------------
-
-def save_interview(user_id, role, category, question, answer, score, feedback):
-    conn = get_connection()
-    cursor = conn.cursor()
-    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    cursor.execute("""
-        INSERT INTO interview_sessions (user_id, role, category, question, user_answer, score, feedback, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    """, (user_id, role, category, question, answer, score, feedback, now))
-    session_id = cursor.lastrowid
-    conn.commit()
-    conn.close()
-    return session_id
-
-def get_user_interviews(user_id, limit=10):
-    conn = get_connection()
-    cursor = conn.cursor()
-    cursor.execute("SELECT * FROM interview_sessions WHERE user_id = ? ORDER BY id DESC LIMIT ?", (user_id, limit))
-    rows = cursor.fetchall()
-    conn.close()
-    return [dict(r) for r in rows]

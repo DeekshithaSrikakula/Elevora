@@ -9,7 +9,6 @@ from core.ats_analyzer import analyze_resume_ats
 from core.job_matcher import extract_job_skills, calculate_skill_gap
 from core.pdf_generator import generate_pdf_resume, generate_latex_resume
 from core.roadmap_engine import generate_skill_roadmap
-from core.interview_engine import get_questions_for_role, evaluate_interview_answer
 
 def run_tests():
     print("1. Initializing DB...")
@@ -62,12 +61,6 @@ def run_tests():
     roadmap = generate_skill_roadmap("docker")
     assert len(roadmap["milestones"]) == 3, "Roadmap should have 3 phases!"
     print(f"   -> Roadmap generated passed for {roadmap['skill_name']} with {len(roadmap['milestones'])} milestones!")
-
-    print("8. Testing Interview Evaluator...")
-    q = get_questions_for_role("Software Engineer (Python/General)")[0]
-    eval_res = evaluate_interview_answer(q, "Mutable objects like lists can be modified in place. Immutable objects like tuples and strings cannot be changed after creation.")
-    assert "score" in eval_res, "Evaluation result missing score!"
-    print(f"   -> Interview evaluation passed! Score: {eval_res['score']}/100, Feedback: {eval_res['feedback'][:60]}...")
 
     print("\n[SUCCESS] ALL ELEVORA ENGINE TESTS PASSED PERFECTLY!")
 

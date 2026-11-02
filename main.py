@@ -34,9 +34,7 @@ from core.database import (
     get_user_skill_gaps,
     save_roadmap,
     get_user_roadmaps,
-    update_roadmap_milestone,
-    save_interview,
-    get_user_interviews
+    update_roadmap_milestone
 )
 from core.auth import register_user, authenticate_user
 from core.skills_data import SKILLS_TAXONOMY
@@ -45,19 +43,13 @@ from core.ats_analyzer import analyze_resume_ats
 from core.job_matcher import extract_job_skills, calculate_skill_gap
 from core.pdf_generator import generate_pdf_resume, generate_latex_resume
 from core.roadmap_engine import generate_skill_roadmap
-from core.interview_engine import (
-    get_roles_list,
-    get_questions_for_role,
-    evaluate_interview_answer,
-    INTERVIEW_QUESTIONS
-)
 
 # Initialize Database
 init_db()
 
 app = FastAPI(
     title="ELEVORA Career Development Platform",
-    description="Intelligent Resume Building, ATS Scoring, Job Matching, Skill Gap Analysis & Mock Interviews",
+    description="Intelligent Resume Building, ATS Scoring, Job Matching, Skill Gap Analysis & Career Growth Platform",
     version="2.0.0"
 )
 
@@ -126,13 +118,6 @@ class RoadmapCreateRequest(BaseModel):
 class MilestoneUpdateRequest(BaseModel):
     milestones: List[Dict[str, Any]]
 
-class InterviewEvalRequest(BaseModel):
-    role: str
-    category: str
-    question_id: str
-    question: str
-    user_answer: str
-
 # ----------------- Root / Frontend Route -----------------
 
 @app.get("/")
@@ -194,19 +179,16 @@ def api_dashboard_stats(user_id: int = Depends(get_current_user_id)):
     analyses = get_user_analyses(user_id, limit=1)
     skill_gaps = get_user_skill_gaps(user_id, limit=1)
     roadmaps = get_user_roadmaps(user_id)
-    interviews = get_user_interviews(user_id, limit=5)
 
     latest_ats_score = analyses[0]["overall_score"] if analyses else None
     latest_job_match = skill_gaps[0]["match_score"] if skill_gaps else None
     completed_roadmaps = sum(1 for r in roadmaps if r.get("status") == "Mastered")
     total_roadmaps = len(roadmaps)
 
-    # Readiness forecast index
-    interview_avg = int(sum(i["score"] for i in interviews) / max(1, len(interviews))) if interviews else 40
-    ats_c = (latest_ats_score or 50) * 0.4
-    job_c = (latest_job_match or 45) * 0.4
-    int_c = interview_avg * 0.2
-    readiness_index = int(ats_c + job_c + int_c)
+    # Readiness forecast index (50% ATS resume strength + 50% target job skill alignment)
+    ats_c = (latest_ats_score or 50) * 0.5
+    job_c = (latest_job_match or 45) * 0.5
+    readiness_index = int(ats_c + job_c)
 
     return {
         "user_name": profile.get("full_name", "Candidate"),
@@ -384,46 +366,6 @@ def api_update_milestones(roadmap_id: int, req: MilestoneUpdateRequest, user_id:
 @app.get("/api/skills/taxonomy")
 def api_get_skills_taxonomy():
     return SKILLS_TAXONOMY
-
-# ----------------- Mock Interview Preparation Routes -----------------
-
-@app.get("/api/interviews/roles")
-def api_get_interview_roles():
-    return get_roles_list()
-
-@app.get("/api/interviews/questions")
-def api_get_interview_questions(role: str):
-    return get_questions_for_role(role)
-
-@app.post("/api/interviews/evaluate")
-def api_evaluate_interview(req: InterviewEvalRequest, user_id: int = Depends(get_current_user_id)):
-    # Find question object in bank
-    role_questions = get_questions_for_role(req.role)
-    q_obj = next((q for q in role_questions if q.get("id") == req.question_id or q.get("question") == req.question), None)
-    if not q_obj:
-        q_obj = {
-            "id": req.question_id,
-            "category": req.category,
-            "question": req.question,
-            "keywords": ["problem", "solution", "engineering", "impact", "result"],
-            "model_answer": "Structure your answer using the STAR format with concrete outcomes."
-        }
-
-    eval_result = evaluate_interview_answer(q_obj, req.user_answer)
-    save_interview(
-        user_id,
-        req.role,
-        req.category,
-        req.question,
-        req.user_answer,
-        eval_result["score"],
-        eval_result["feedback"]
-    )
-    return eval_result
-
-@app.get("/api/interviews/history")
-def api_get_interview_history(user_id: int = Depends(get_current_user_id)):
-    return get_user_interviews(user_id, limit=20)
 
 # ----------------- Main Launcher -----------------
 

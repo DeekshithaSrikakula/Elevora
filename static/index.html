@@ -95,7 +95,7 @@
             </h1>
 
             <p class="text-lg text-elevora-muted max-w-2xl leading-relaxed mb-10">
-                Transform your academic achievements into a compelling tech career. Elevora helps you craft ATS-compliant resumes, detect missing skills against target job descriptions, follow personalized roadmaps, and practice technical interviews.
+                Transform your academic achievements into a compelling tech career. Elevora helps you craft ATS-compliant resumes, detect missing skills against target job descriptions, and master actionable learning roadmaps.
             </p>
 
             <div class="flex flex-col sm:flex-row items-center gap-4">
@@ -124,8 +124,8 @@
                     <div class="text-xs text-elevora-muted mt-1">Skill Gap Job Alignment</div>
                 </div>
                 <div>
-                    <div class="text-2xl font-extrabold text-amber-500">STAR</div>
-                    <div class="text-xs text-elevora-muted mt-1">Mock Interview Feedback</div>
+                    <div class="text-2xl font-extrabold text-amber-500">3-Phase</div>
+                    <div class="text-xs text-elevora-muted mt-1">Structured Skill Roadmaps</div>
                 </div>
             </div>
         </section>
@@ -187,11 +187,11 @@
                     <!-- Feature 5 -->
                     <div class="bg-white p-8 rounded-2xl border border-elevora-border shadow-sm hover:border-elevora-blue transition space-y-4">
                         <div class="w-12 h-12 rounded-xl bg-purple-50 flex items-center justify-center text-purple-600">
-                            <i data-lucide="mic" class="w-6 h-6"></i>
+                            <i data-lucide="code" class="w-6 h-6"></i>
                         </div>
-                        <h3 class="text-lg font-bold text-elevora-navy">Mock Interview Room</h3>
+                        <h3 class="text-lg font-bold text-elevora-navy">Overleaf LaTeX Studio</h3>
                         <p class="text-sm text-elevora-muted leading-relaxed">
-                            Simulate technical and behavioral rounds. Receive instant STAR evaluation, keyword coverage, and expert benchmark answers.
+                            Full LaTeX source code generation and modal editor for compiling in Overleaf or custom TeX Live environments.
                         </p>
                     </div>
 
@@ -234,8 +234,8 @@
                 </div>
                 <div class="p-6 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
                     <span class="text-3xl font-black text-elevora-blue">04</span>
-                    <h4 class="font-bold text-elevora-navy text-base">Ace the Interview</h4>
-                    <p class="text-xs text-elevora-muted">Practice speaking with STAR structure to articulate technical impact with confidence.</p>
+                    <h4 class="font-bold text-elevora-navy text-base">Track Readiness</h4>
+                    <p class="text-xs text-elevora-muted">Monitor placement probability as your ATS score and job competency alignment improve.</p>
                 </div>
             </div>
         </section>
@@ -373,10 +373,6 @@
                         <i data-lucide="map" class="w-5 h-5"></i>
                         <span>Learning Roadmaps</span>
                     </button>
-                    <button onclick="navigateTo('interview')" id="nav-interview" class="sidebar-item w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-elevora-slate hover:bg-elevora-sky/50 transition">
-                        <i data-lucide="mic" class="w-5 h-5"></i>
-                        <span>Mock Interview Prep</span>
-                    </button>
                     <button onclick="navigateTo('profile')" id="nav-profile" class="sidebar-item w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-elevora-slate hover:bg-elevora-sky/50 transition">
                         <i data-lucide="user" class="w-5 h-5"></i>
                         <span>My Profile & Resumes</span>
@@ -435,7 +431,7 @@
                             </span>
                             <h2 class="text-3xl font-extrabold mb-2" id="heroGreeting">Welcome back, Candidate 👋</h2>
                             <p class="text-elevora-sky/90 text-sm leading-relaxed mb-6">
-                                Target Career Goal: <strong class="text-white" id="heroTargetRole">Software Engineer</strong>. Elevora continuously calculates your ATS scores, bridges missing skill requirements, and prepares you for mock interview rounds.
+                                Target Career Goal: <strong class="text-white" id="heroTargetRole">Software Engineer</strong>. Elevora continuously calculates your ATS scores, bridges missing skill requirements, and accelerates your placement readiness.
                             </p>
                             <div class="flex items-center space-x-3">
                                 <button onclick="navigateTo('job-match')" class="bg-white text-elevora-navy hover:bg-slate-100 px-5 py-2.5 rounded-lg text-sm font-bold shadow transition flex items-center space-x-2">
@@ -671,7 +667,7 @@
                                     <input type="text" id="rf_proj1_tech" value="Python, FastAPI, NLP, ReportLab, SQLite" class="w-full px-3 py-2 bg-white border border-elevora-border rounded-lg text-sm">
                                     <textarea id="rf_proj1_bullets" rows="3" class="w-full px-3 py-2 bg-white border border-elevora-border rounded-lg text-sm">Architected career intelligence platform serving automated ATS scoring and skill gap analysis.
 Engineered multi-format document parsers handling PDF, DOCX, and TXT files.
-Implemented mock interview simulators with structured STAR answer feedback.</textarea>
+Engineered automated personalized 3-phase roadmaps with curated free documentation and milestone tracking.</textarea>
                                 </div>
                             </div>
 
@@ -894,61 +890,6 @@ Collaborated in bi-weekly Agile sprints and participated in rigorous peer code r
                     <div id="roadmapsContainer" class="space-y-6"></div>
                 </section>
 
-                <!-- VIEW: MOCK INTERVIEW PREP -->
-                <section id="view-interview" class="view-panel hidden space-y-6">
-                    <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm">
-                        <h2 class="text-2xl font-extrabold text-elevora-navy">Mock Interview Preparation Room</h2>
-                        <p class="text-xs text-elevora-muted mt-1">Practice authentic technical & behavioral interview questions with instant STAR evaluation and expert model answers.</p>
-                    </div>
-
-                    <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm space-y-5">
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-xs font-bold text-elevora-navy uppercase mb-1">Target Role</label>
-                                <select id="interviewRoleSelect" onchange="loadInterviewQuestions()" class="w-full text-sm bg-slate-50 border border-elevora-border rounded-lg p-2.5">
-                                    <option value="Software Engineer (Python/General)">Software Engineer (Python/General)</option>
-                                    <option value="Full Stack Web Developer">Full Stack Web Developer</option>
-                                    <option value="Data Scientist & AI Engineer">Data Scientist & AI Engineer</option>
-                                    <option value="HR & Behavioral (Campus & Freshers)">HR & Behavioral (Campus & Freshers)</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-elevora-navy uppercase mb-1">Question Prompt</label>
-                                <select id="interviewQuestionSelect" onchange="updateInterviewPrompt()" class="w-full text-sm bg-slate-50 border border-elevora-border rounded-lg p-2.5"></select>
-                            </div>
-                        </div>
-
-                        <div class="bg-elevora-sky/50 border-l-4 border-elevora-blue p-5 rounded-r-xl">
-                            <span class="text-xs font-bold text-elevora-blue uppercase tracking-wider block mb-1">Interview Prompt</span>
-                            <h3 class="text-lg font-extrabold text-elevora-navy" id="interviewQuestionText">Loading question...</h3>
-                        </div>
-
-                        <textarea id="interviewAnswerInput" rows="5" placeholder="Structure your response. For behavioral questions, follow the STAR method (Situation, Task, Action, Result)..." class="w-full px-4 py-3 border border-elevora-border rounded-xl text-sm focus:ring-2 focus:ring-elevora-blue"></textarea>
-
-                        <button onclick="submitInterviewAnswer()" class="bg-elevora-blue hover:bg-elevora-blueDark text-white px-6 py-2.5 rounded-lg text-sm font-bold shadow transition flex items-center space-x-2">
-                            <i data-lucide="send" class="w-4 h-4"></i>
-                            <span>Submit Response for STAR Evaluation</span>
-                        </button>
-                    </div>
-
-                    <div id="interviewResultsBox" class="space-y-6 hidden">
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                            <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm flex flex-col items-center justify-center text-center">
-                                <div class="text-xs font-bold text-elevora-muted uppercase tracking-wider mb-2">Readiness Score</div>
-                                <div class="text-6xl font-extrabold text-elevora-blue" id="intScoreVal">85</div>
-                                <span class="mt-3 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800" id="intTierVal">Strong Answer</span>
-                            </div>
-                            <div class="md:col-span-2 bg-white p-6 rounded-xl border border-elevora-border shadow-sm flex flex-col justify-center">
-                                <h3 class="text-base font-bold text-elevora-navy mb-2">Evaluation Feedback</h3>
-                                <p class="text-sm text-elevora-slate leading-relaxed" id="intFeedbackText"></p>
-                            </div>
-                        </div>
-                        <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm">
-                            <h3 class="text-base font-bold text-elevora-navy mb-2">Benchmark Expert Answer</h3>
-                            <div class="p-4 bg-slate-50 border border-slate-200 rounded-lg text-xs text-elevora-slate leading-relaxed" id="intModelAnswer"></div>
-                        </div>
-                    </div>
-                </section>
 
                 <!-- VIEW: PROFILE & RESUMES -->
                 <section id="view-profile" class="view-panel hidden space-y-6">
@@ -1016,7 +957,6 @@ Collaborated in bi-weekly Agile sprints and participated in rigorous peer code r
     <script>
         let currentUserId = localStorage.getItem('elevora_token') || null;
         let authMode = 'login'; // 'login' or 'register'
-        let interviewQuestionsBank = [];
         let readinessChartInstance = null;
 
         document.addEventListener('DOMContentLoaded', () => {
@@ -1166,7 +1106,6 @@ Collaborated in bi-weekly Agile sprints and participated in rigorous peer code r
                 'analyzer': 'AI Resume Analyzer',
                 'job-match': 'Job Matching & Gaps',
                 'roadmaps': 'Learning Roadmaps',
-                'interview': 'Mock Interview Room',
                 'profile': 'My Profile & Resumes'
             };
             document.getElementById('breadcrumbTitle').innerText = titleMap[viewId] || 'Dashboard';
@@ -1582,66 +1521,6 @@ Collaborated in bi-weekly Agile sprints and participated in rigorous peer code r
             }
         }
 
-        // ================= INTERVIEW PREP =================
-        async function loadInterviewQuestions() {
-            const role = document.getElementById('interviewRoleSelect').value;
-            try {
-                const res = await fetch(`/api/interviews/questions?role=${encodeURIComponent(role)}`);
-                interviewQuestionsBank = await res.json();
-
-                const qSelect = document.getElementById('interviewQuestionSelect');
-                qSelect.innerHTML = interviewQuestionsBank.map((q, idx) => `
-                    <option value="${idx}">[${q.category}] ${q.question.slice(0, 70)}...</option>
-                `).join('');
-
-                updateInterviewPrompt();
-            } catch (err) {
-                console.error(err);
-            }
-        }
-
-        function updateInterviewPrompt() {
-            const idx = document.getElementById('interviewQuestionSelect').value || 0;
-            const q = interviewQuestionsBank[idx];
-            if (q) {
-                document.getElementById('interviewQuestionText').innerText = `"${q.question}"`;
-            }
-        }
-
-        async function submitInterviewAnswer() {
-            const role = document.getElementById('interviewRoleSelect').value;
-            const idx = document.getElementById('interviewQuestionSelect').value || 0;
-            const qObj = interviewQuestionsBank[idx];
-            const answer = document.getElementById('interviewAnswerInput').value;
-
-            if (!answer.trim()) {
-                alert("Please type your response.");
-                return;
-            }
-
-            try {
-                const res = await fetch('/api/interviews/evaluate', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${currentUserId}` },
-                    body: JSON.stringify({
-                        role: role,
-                        category: qObj.category,
-                        question_id: qObj.id,
-                        question: qObj.question,
-                        user_answer: answer
-                    })
-                });
-                const result = await res.json();
-
-                document.getElementById('interviewResultsBox').classList.remove('hidden');
-                document.getElementById('intScoreVal').innerText = result.score;
-                document.getElementById('intTierVal').innerText = result.tier;
-                document.getElementById('intFeedbackText').innerText = result.feedback;
-                document.getElementById('intModelAnswer').innerText = result.model_answer;
-            } catch (err) {
-                alert("Interview evaluation error: " + err);
-            }
-        }
 
         // ================= PROFILE =================
         async function loadProfileData() {
