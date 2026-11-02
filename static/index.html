@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ELEVORA | Intelligent Career Development & Resume Platform</title>
+    <title>ELEVORA | Intelligent Career Development Platform</title>
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,811 +45,956 @@
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
     </style>
 </head>
-<body class="font-sans antialiased flex h-screen overflow-hidden">
+<body class="font-sans antialiased text-elevora-slate min-h-screen">
 
-    <!-- ================= SIDEBAR ================= -->
-    <aside class="w-64 bg-white border-r border-elevora-border flex flex-col justify-between z-20">
-        <div>
-            <!-- Brand Logo -->
-            <div class="p-6 border-b border-elevora-border flex items-center space-x-3 cursor-pointer" onclick="navigateTo('dashboard')">
+    <!-- ========================================================
+         PAGE 1: PUBLIC LANDING PAGE (When Not Logged In)
+    ======================================================== -->
+    <div id="page-landing" class="min-h-screen flex flex-col bg-white">
+        <!-- Landing Navbar -->
+        <header class="border-b border-elevora-border sticky top-0 bg-white/90 backdrop-blur-md z-30 px-6 lg:px-12 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="showLanding()">
                 <div class="w-10 h-10 rounded-xl bg-elevora-blue flex items-center justify-center text-white font-extrabold text-xl shadow-md">
                     E
                 </div>
                 <div>
-                    <h1 class="text-xl font-extrabold text-elevora-navy tracking-tight leading-none">ELEVORA</h1>
-                    <span class="text-xs text-elevora-muted font-medium">Career Intelligence</span>
+                    <span class="text-xl font-extrabold text-elevora-navy tracking-tight">ELEVORA</span>
+                    <span class="hidden sm:inline-block ml-2 text-xs font-semibold text-elevora-muted bg-elevora-sky px-2 py-0.5 rounded-full">Career Intelligence</span>
                 </div>
             </div>
 
-            <!-- User Info Pill -->
-            <div class="px-5 py-4">
-                <div class="bg-elevora-sky/60 border border-elevora-blue/20 rounded-xl p-3 flex items-center space-x-3">
-                    <div class="w-9 h-9 rounded-full bg-elevora-blue text-white flex items-center justify-center font-bold text-sm" id="userAvatar">
-                        C
-                    </div>
-                    <div class="overflow-hidden">
-                        <div class="text-xs font-semibold text-elevora-blue uppercase tracking-wider">Candidate</div>
-                        <div class="text-sm font-bold text-elevora-navy truncate" id="userNameNav">Aditya Verma</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Navigation Links -->
-            <nav class="px-3 space-y-1 text-sm font-medium">
-                <button onclick="navigateTo('dashboard')" id="nav-dashboard" class="sidebar-item w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-elevora-slate hover:bg-elevora-sky/50 transition">
-                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
-                    <span>Dashboard</span>
-                </button>
-                <button onclick="navigateTo('builder')" id="nav-builder" class="sidebar-item w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-elevora-slate hover:bg-elevora-sky/50 transition">
-                    <i data-lucide="file-edit" class="w-5 h-5"></i>
-                    <span>Smart Resume Builder</span>
-                </button>
-                <button onclick="navigateTo('analyzer')" id="nav-analyzer" class="sidebar-item w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-elevora-slate hover:bg-elevora-sky/50 transition">
-                    <i data-lucide="shield-check" class="w-5 h-5"></i>
-                    <span>AI Resume Analyzer</span>
-                </button>
-                <button onclick="navigateTo('job-match')" id="nav-job-match" class="sidebar-item w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-elevora-slate hover:bg-elevora-sky/50 transition">
-                    <i data-lucide="crosshair" class="w-5 h-5"></i>
-                    <span>Job Matching & Gaps</span>
-                </button>
-                <button onclick="navigateTo('roadmaps')" id="nav-roadmaps" class="sidebar-item w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-elevora-slate hover:bg-elevora-sky/50 transition">
-                    <i data-lucide="map" class="w-5 h-5"></i>
-                    <span>Learning Roadmaps</span>
-                </button>
-                <button onclick="navigateTo('interview')" id="nav-interview" class="sidebar-item w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-elevora-slate hover:bg-elevora-sky/50 transition">
-                    <i data-lucide="mic" class="w-5 h-5"></i>
-                    <span>Mock Interview Prep</span>
-                </button>
-                <button onclick="navigateTo('profile')" id="nav-profile" class="sidebar-item w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-elevora-slate hover:bg-elevora-sky/50 transition">
-                    <i data-lucide="user" class="w-5 h-5"></i>
-                    <span>My Profile & Resumes</span>
-                </button>
+            <!-- Nav Links -->
+            <nav class="hidden md:flex items-center space-x-8 text-sm font-semibold text-elevora-muted">
+                <a href="#features" class="hover:text-elevora-blue transition">Features</a>
+                <a href="#workflow" class="hover:text-elevora-blue transition">How It Works</a>
+                <a href="/docs" target="_blank" class="hover:text-elevora-blue transition flex items-center space-x-1">
+                    <span>FastAPI Docs</span>
+                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                </a>
             </nav>
-        </div>
 
-        <!-- Footer / API Docs -->
-        <div class="p-4 border-t border-elevora-border space-y-2">
-            <a href="/docs" target="_blank" class="w-full flex items-center justify-between px-3 py-2 text-xs font-semibold text-elevora-muted hover:text-elevora-blue transition rounded-lg hover:bg-slate-50">
-                <span class="flex items-center space-x-2">
-                    <i data-lucide="code-2" class="w-4 h-4"></i>
-                    <span>FastAPI Swagger Docs</span>
-                </span>
-                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-            </a>
-            <button onclick="switchUserModal()" class="w-full flex items-center space-x-2 px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-lg transition">
-                <i data-lucide="log-out" class="w-4 h-4"></i>
-                <span>Sign Out / Switch</span>
-            </button>
-        </div>
-    </aside>
-
-    <!-- ================= MAIN CONTENT WRAPPER ================= -->
-    <div class="flex-1 flex flex-col overflow-hidden">
-        
-        <!-- Top Navbar -->
-        <header class="h-16 bg-white border-b border-elevora-border px-8 flex items-center justify-between">
+            <!-- Auth Buttons -->
             <div class="flex items-center space-x-3">
-                <span class="text-sm font-semibold text-elevora-muted">Platform</span>
-                <span class="text-elevora-muted/40">/</span>
-                <span class="text-sm font-bold text-elevora-navy" id="breadcrumbTitle">Dashboard</span>
-            </div>
-
-            <div class="flex items-center space-x-4">
-                <span class="hidden md:inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 mr-2 animate-pulse"></span>
-                    FastAPI Engine Active
-                </span>
-                <button onclick="navigateTo('builder')" class="bg-elevora-blue hover:bg-elevora-blueDark text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition flex items-center space-x-2">
-                    <i data-lucide="plus" class="w-4 h-4"></i>
-                    <span>Draft New Resume</span>
+                <button onclick="showAuth('login')" class="text-sm font-bold text-elevora-navy hover:text-elevora-blue px-4 py-2 transition">
+                    Sign In
+                </button>
+                <button onclick="showAuth('register')" class="bg-elevora-blue hover:bg-elevora-blueDark text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-md hover:shadow-lg transition">
+                    Get Started Free
                 </button>
             </div>
         </header>
 
-        <!-- Main Dynamic Scrollable Content -->
-        <main class="flex-1 overflow-y-auto custom-scrollbar p-8 bg-[#F8FAFC]">
-            
-            <!-- VIEW: DASHBOARD -->
-            <section id="view-dashboard" class="view-panel space-y-8">
-                <!-- Hero Greeting Banner -->
-                <div class="bg-gradient-to-r from-elevora-navy via-elevora-navyLight to-elevora-blue rounded-2xl p-8 text-white shadow-lg relative overflow-hidden">
-                    <div class="relative z-10 max-w-2xl">
-                        <span class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-white/15 text-elevora-sky border border-white/20 mb-3">
-                            Placement Readiness Hub
-                        </span>
-                        <h2 class="text-3xl font-extrabold mb-2" id="heroGreeting">Welcome back, Candidate 👋</h2>
-                        <p class="text-elevora-sky/90 text-sm leading-relaxed mb-6">
-                            Target Career Goal: <strong class="text-white" id="heroTargetRole">Software Engineer</strong>. Elevora continuously calculates your ATS scores, bridges missing skill requirements, and prepares you for mock interview rounds.
+        <!-- Landing Hero Section -->
+        <section class="px-6 lg:px-12 py-16 lg:py-24 max-w-7xl mx-auto flex flex-col items-center text-center">
+            <span class="inline-flex items-center px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-elevora-sky text-elevora-blue border border-elevora-blue/20 mb-6">
+                🎓 Designed for Students & Fresh Graduates
+            </span>
+
+            <h1 class="text-4xl sm:text-6xl font-extrabold text-elevora-navy tracking-tight max-w-4xl leading-tight sm:leading-none mb-6">
+                Your Skills. Your Growth. <br><span class="text-elevora-blue">Your Future.</span>
+            </h1>
+
+            <p class="text-lg text-elevora-muted max-w-2xl leading-relaxed mb-10">
+                Transform your academic achievements into a compelling tech career. Elevora helps you craft ATS-compliant resumes, detect missing skills against target job descriptions, follow personalized roadmaps, and practice technical interviews.
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-center gap-4">
+                <button onclick="showAuth('register')" class="w-full sm:w-auto bg-elevora-blue hover:bg-elevora-blueDark text-white px-8 py-3.5 rounded-xl text-base font-bold shadow-lg hover:shadow-xl transition flex items-center justify-center space-x-2">
+                    <i data-lucide="rocket" class="w-5 h-5"></i>
+                    <span>Start Free &bull; No Credit Card</span>
+                </button>
+                <button onclick="instantDemoLogin()" class="w-full sm:w-auto bg-slate-100 hover:bg-slate-200 text-elevora-navy border border-slate-300 px-8 py-3.5 rounded-xl text-base font-bold transition flex items-center justify-center space-x-2">
+                    <i data-lucide="play" class="w-4 h-4 text-elevora-blue"></i>
+                    <span>Explore Live Demo (1-Click)</span>
+                </button>
+            </div>
+
+            <!-- Proof Points -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mt-16 pt-12 border-t border-elevora-border w-full max-w-4xl text-center">
+                <div>
+                    <div class="text-2xl font-extrabold text-elevora-navy">100%</div>
+                    <div class="text-xs text-elevora-muted mt-1">Pure Python PDF (No LaTeX Bugs)</div>
+                </div>
+                <div>
+                    <div class="text-2xl font-extrabold text-elevora-blue">0–100</div>
+                    <div class="text-xs text-elevora-muted mt-1">Explainable ATS Scoring</div>
+                </div>
+                <div>
+                    <div class="text-2xl font-extrabold text-emerald-600">Dual-Vector</div>
+                    <div class="text-xs text-elevora-muted mt-1">Skill Gap Job Alignment</div>
+                </div>
+                <div>
+                    <div class="text-2xl font-extrabold text-amber-500">STAR</div>
+                    <div class="text-xs text-elevora-muted mt-1">Mock Interview Feedback</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Feature Pillars Section -->
+        <section id="features" class="py-16 bg-[#F8FAFC] border-y border-elevora-border px-6 lg:px-12">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center max-w-2xl mx-auto mb-14">
+                    <span class="text-xs font-bold uppercase tracking-wider text-elevora-blue">Full Career Stack</span>
+                    <h2 class="text-3xl font-extrabold text-elevora-navy mt-1">Everything You Need to Get Hired</h2>
+                    <p class="text-sm text-elevora-muted mt-2">Engineered specifically to solve the hurdles freshers face when breaking into tech.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Feature 1 -->
+                    <div class="bg-white p-8 rounded-2xl border border-elevora-border shadow-sm hover:border-elevora-blue transition space-y-4">
+                        <div class="w-12 h-12 rounded-xl bg-elevora-sky flex items-center justify-center text-elevora-blue">
+                            <i data-lucide="file-edit" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-elevora-navy">Smart Resume Builder</h3>
+                        <p class="text-sm text-elevora-muted leading-relaxed">
+                            Guided step-by-step form with one-click presets. Generates ATS-compliant PDFs and exportable Overleaf LaTeX source code.
                         </p>
-                        <div class="flex items-center space-x-3">
-                            <button onclick="navigateTo('job-match')" class="bg-white text-elevora-navy hover:bg-slate-100 px-5 py-2.5 rounded-lg text-sm font-bold shadow transition flex items-center space-x-2">
-                                <i data-lucide="crosshair" class="w-4 h-4 text-elevora-blue"></i>
-                                <span>Match Target Job</span>
-                            </button>
-                            <button onclick="navigateTo('analyzer')" class="bg-white/10 hover:bg-white/20 text-white border border-white/30 px-5 py-2.5 rounded-lg text-sm font-semibold transition">
-                                Scan Existing Resume
-                            </button>
+                    </div>
+
+                    <!-- Feature 2 -->
+                    <div class="bg-white p-8 rounded-2xl border border-elevora-border shadow-sm hover:border-elevora-blue transition space-y-4">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600">
+                            <i data-lucide="shield-check" class="w-6 h-6"></i>
                         </div>
+                        <h3 class="text-lg font-bold text-elevora-navy">AI ATS Resume Analyzer</h3>
+                        <p class="text-sm text-elevora-muted leading-relaxed">
+                            Drag & drop your PDF or DOCX resume. Get an explainable 0–100 score, keyword density audit, and before-and-after bullet point fixes.
+                        </p>
+                    </div>
+
+                    <!-- Feature 3 -->
+                    <div class="bg-white p-8 rounded-2xl border border-elevora-border shadow-sm hover:border-elevora-blue transition space-y-4">
+                        <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-elevora-blue">
+                            <i data-lucide="crosshair" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-elevora-navy">Job Intelligence & Gaps</h3>
+                        <p class="text-sm text-elevora-muted leading-relaxed">
+                            Compare your competencies against real job descriptions. Uncover mandatory vs. preferred tools with match percentage charts.
+                        </p>
+                    </div>
+
+                    <!-- Feature 4 -->
+                    <div class="bg-white p-8 rounded-2xl border border-elevora-border shadow-sm hover:border-elevora-blue transition space-y-4">
+                        <div class="w-12 h-12 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600">
+                            <i data-lucide="map" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-elevora-navy">Personalized Roadmaps</h3>
+                        <p class="text-sm text-elevora-muted leading-relaxed">
+                            Bridge missing skills with structured 3-phase weekly curricula complete with free official documentation, videos, and capstones.
+                        </p>
+                    </div>
+
+                    <!-- Feature 5 -->
+                    <div class="bg-white p-8 rounded-2xl border border-elevora-border shadow-sm hover:border-elevora-blue transition space-y-4">
+                        <div class="w-12 h-12 rounded-xl bg-purple-50 flex items-center justify-center text-purple-600">
+                            <i data-lucide="mic" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-elevora-navy">Mock Interview Room</h3>
+                        <p class="text-sm text-elevora-muted leading-relaxed">
+                            Simulate technical and behavioral rounds. Receive instant STAR evaluation, keyword coverage, and expert benchmark answers.
+                        </p>
+                    </div>
+
+                    <!-- Feature 6 -->
+                    <div class="bg-white p-8 rounded-2xl border border-elevora-border shadow-sm hover:border-elevora-blue transition space-y-4">
+                        <div class="w-12 h-12 rounded-xl bg-rose-50 flex items-center justify-center text-rose-600">
+                            <i data-lucide="activity" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-elevora-navy">Placement Readiness Index</h3>
+                        <p class="text-sm text-elevora-muted leading-relaxed">
+                            A live dynamic index tracking your composite placement probability and guiding you to your highest-leverage next step.
+                        </p>
                     </div>
                 </div>
+            </div>
+        </section>
 
-                <!-- 4 Metrics Row -->
-                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-                    <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm hover:border-elevora-blue transition">
-                        <div class="flex justify-between items-start text-elevora-muted mb-2">
-                            <span class="text-xs font-bold uppercase tracking-wider">Resumes in Library</span>
-                            <i data-lucide="file-text" class="w-5 h-5 text-elevora-navy"></i>
-                        </div>
-                        <div class="text-3xl font-extrabold text-elevora-navy" id="statResumes">0</div>
-                        <div class="text-xs text-elevora-muted mt-1">Saved ATS templates</div>
-                    </div>
+        <!-- 4-Step Placement Workflow -->
+        <section id="workflow" class="py-16 px-6 lg:px-12 max-w-7xl mx-auto">
+            <div class="text-center max-w-2xl mx-auto mb-14">
+                <span class="text-xs font-bold uppercase tracking-wider text-elevora-blue">Step-by-Step Path</span>
+                <h2 class="text-3xl font-extrabold text-elevora-navy mt-1">From Fresher to Placement Ready</h2>
+            </div>
 
-                    <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm hover:border-elevora-blue transition">
-                        <div class="flex justify-between items-start text-elevora-muted mb-2">
-                            <span class="text-xs font-bold uppercase tracking-wider">Latest ATS Score</span>
-                            <i data-lucide="shield-check" class="w-5 h-5 text-elevora-blue"></i>
-                        </div>
-                        <div class="text-3xl font-extrabold text-elevora-blue" id="statAts">--</div>
-                        <div class="text-xs text-elevora-muted mt-1" id="statAtsSub">No scan run yet</div>
-                    </div>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div class="p-6 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+                    <span class="text-3xl font-black text-elevora-blue">01</span>
+                    <h4 class="font-bold text-elevora-navy text-base">Draft or Scan Resume</h4>
+                    <p class="text-xs text-elevora-muted">Create an ATS-proof PDF or upload your existing document for a 0–100 health check.</p>
+                </div>
+                <div class="p-6 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+                    <span class="text-3xl font-black text-elevora-blue">02</span>
+                    <h4 class="font-bold text-elevora-navy text-base">Paste Target Job</h4>
+                    <p class="text-xs text-elevora-muted">See exactly which technical and soft competencies employers are scanning for.</p>
+                </div>
+                <div class="p-6 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+                    <span class="text-3xl font-black text-elevora-blue">03</span>
+                    <h4 class="font-bold text-elevora-navy text-base">Bridge the Gaps</h4>
+                    <p class="text-xs text-elevora-muted">Follow curated weekly roadmaps and build real capstones to showcase on GitHub.</p>
+                </div>
+                <div class="p-6 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+                    <span class="text-3xl font-black text-elevora-blue">04</span>
+                    <h4 class="font-bold text-elevora-navy text-base">Ace the Interview</h4>
+                    <p class="text-xs text-elevora-muted">Practice speaking with STAR structure to articulate technical impact with confidence.</p>
+                </div>
+            </div>
+        </section>
 
-                    <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm hover:border-elevora-blue transition">
-                        <div class="flex justify-between items-start text-elevora-muted mb-2">
-                            <span class="text-xs font-bold uppercase tracking-wider">Job Match Fit</span>
-                            <i data-lucide="target" class="w-5 h-5 text-emerald-600"></i>
-                        </div>
-                        <div class="text-3xl font-extrabold text-emerald-600" id="statJobMatch">--</div>
-                        <div class="text-xs text-elevora-muted mt-1" id="statJobSub">Run Job Matcher</div>
-                    </div>
+        <!-- Footer -->
+        <footer class="mt-auto border-t border-elevora-border py-8 px-6 lg:px-12 bg-white flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-elevora-muted">
+            <div class="flex items-center space-x-2 font-bold text-elevora-navy">
+                <div class="w-6 h-6 rounded-lg bg-elevora-blue flex items-center justify-center text-white text-xs">E</div>
+                <span>ELEVORA Platform &bull; Your Skills. Your Growth. Your Future.</span>
+            </div>
+            <div>
+                Built for placements, final year capstones, and modern SaaS engineering.
+            </div>
+        </footer>
+    </div>
 
-                    <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm hover:border-elevora-blue transition">
-                        <div class="flex justify-between items-start text-elevora-muted mb-2">
-                            <span class="text-xs font-bold uppercase tracking-wider">Skills Mastered</span>
-                            <i data-lucide="award" class="w-5 h-5 text-amber-500"></i>
-                        </div>
-                        <div class="text-3xl font-extrabold text-amber-500" id="statRoadmaps">0</div>
-                        <div class="text-xs text-elevora-muted mt-1">Active milestones</div>
-                    </div>
+    <!-- ========================================================
+         PAGE 2: DEDICATED AUTHENTICATION (SIGN IN / REGISTER)
+    ======================================================== -->
+    <div id="page-auth" class="min-h-screen hidden flex-col items-center justify-center bg-slate-50 p-6">
+        <div class="w-full max-w-md bg-white rounded-2xl border border-elevora-border shadow-xl p-8 space-y-6">
+            <!-- Brand Heading -->
+            <div class="text-center space-y-2">
+                <div class="w-12 h-12 rounded-2xl bg-elevora-blue flex items-center justify-center text-white font-extrabold text-2xl mx-auto shadow-md">
+                    E
+                </div>
+                <h2 class="text-2xl font-extrabold text-elevora-navy" id="authTitle">Sign In to ELEVORA</h2>
+                <p class="text-xs text-elevora-muted">Intelligent career development and placement readiness</p>
+            </div>
+
+            <!-- Tab Switcher -->
+            <div class="flex bg-slate-100 p-1 rounded-xl text-xs font-bold">
+                <button onclick="setAuthMode('login')" id="authTabLogin" class="flex-1 py-2 rounded-lg bg-white text-elevora-navy shadow-sm transition">
+                    Sign In
+                </button>
+                <button onclick="setAuthMode('register')" id="authTabRegister" class="flex-1 py-2 rounded-lg text-elevora-muted hover:text-elevora-navy transition">
+                    Create Account
+                </button>
+            </div>
+
+            <!-- Error Banner -->
+            <div id="authErrorBox" class="hidden p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold rounded-xl"></div>
+
+            <!-- Auth Form -->
+            <form onsubmit="handleAuthSubmit(event)" class="space-y-4">
+                <div id="regUsernameField" class="hidden">
+                    <label class="block text-xs font-bold text-elevora-navy uppercase mb-1">Username</label>
+                    <input type="text" id="authUsername" placeholder="e.g. aditya_verma" class="w-full px-3 py-2 border border-elevora-border rounded-xl text-sm focus:ring-2 focus:ring-elevora-blue">
                 </div>
 
-                <!-- Split: Placement Readiness Index vs Recommended Next Action -->
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <!-- Gauge Box -->
-                    <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm flex flex-col items-center justify-center text-center">
-                        <h3 class="text-sm font-bold text-elevora-navy uppercase tracking-wider mb-4">Placement Readiness Index</h3>
-                        <div class="relative w-44 h-44 mb-3">
-                            <canvas id="readinessChart"></canvas>
-                            <div class="absolute inset-0 flex flex-col items-center justify-center">
-                                <span class="text-4xl font-extrabold text-elevora-navy" id="readinessScoreVal">72</span>
-                                <span class="text-xs text-elevora-muted font-bold">/100</span>
-                            </div>
-                        </div>
-                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800" id="readinessTier">
-                            Placement Ready
-                        </span>
-                        <p class="text-xs text-elevora-muted mt-3">Synthesized from ATS compatibility, target job alignment, and mock interview attempts.</p>
-                    </div>
-
-                    <!-- Recommended Action Box -->
-                    <div class="lg:col-span-2 bg-white p-6 rounded-xl border border-elevora-border shadow-sm flex flex-col justify-between">
-                        <div>
-                            <div class="flex items-center justify-between mb-3">
-                                <h3 class="text-base font-bold text-elevora-navy flex items-center space-x-2">
-                                    <i data-lucide="sparkles" class="w-5 h-5 text-elevora-blue"></i>
-                                    <span>Recommended Next Action</span>
-                                </h3>
-                                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-elevora-sky text-elevora-blue border border-elevora-blue/20">
-                                    High Impact
-                                </span>
-                            </div>
-                            <p class="text-sm text-elevora-slate leading-relaxed mb-6" id="actionText">
-                                Compare your resume against an active job description to discover mandatory technical keywords you are currently missing.
-                            </p>
-                        </div>
-
-                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-center justify-between">
-                            <div class="flex items-center space-x-3">
-                                <div class="w-10 h-10 rounded-lg bg-elevora-blue/10 flex items-center justify-center text-elevora-blue">
-                                    <i data-lucide="arrow-right-circle" class="w-6 h-6"></i>
-                                </div>
-                                <div>
-                                    <div class="text-sm font-bold text-elevora-navy" id="actionTitle">Analyze Job Alignment</div>
-                                    <div class="text-xs text-elevora-muted">Estimated time: 3 mins</div>
-                                </div>
-                            </div>
-                            <button onclick="navigateTo('job-match')" class="bg-elevora-blue hover:bg-elevora-blueDark text-white px-5 py-2 rounded-lg text-sm font-bold shadow transition">
-                                Start Now &rarr;
-                            </button>
-                        </div>
-                    </div>
+                <div>
+                    <label class="block text-xs font-bold text-elevora-navy uppercase mb-1" id="authIdentifierLabel">Email or Username</label>
+                    <input type="text" id="authIdentifier" required placeholder="name@example.com" class="w-full px-3 py-2 border border-elevora-border rounded-xl text-sm focus:ring-2 focus:ring-elevora-blue">
                 </div>
 
-                <!-- Split: Recent Resumes & Active Roadmaps -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm">
-                        <div class="flex items-center justify-between mb-4">
-                            <h3 class="text-base font-bold text-elevora-navy">Recent Resumes</h3>
-                            <button onclick="navigateTo('profile')" class="text-xs font-bold text-elevora-blue hover:underline">View All</button>
-                        </div>
-                        <div id="recentResumesList" class="space-y-3">
-                            <div class="text-sm text-elevora-muted">Loading your resumes...</div>
-                        </div>
-                    </div>
-
-                    <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm">
-                        <div class="flex items-center justify-between mb-4">
-                            <h3 class="text-base font-bold text-elevora-navy">Active Skill Roadmaps</h3>
-                            <button onclick="navigateTo('roadmaps')" class="text-xs font-bold text-elevora-blue hover:underline">Explore Roadmaps</button>
-                        </div>
-                        <div id="recentRoadmapsList" class="space-y-3">
-                            <div class="text-sm text-elevora-muted">Loading active roadmaps...</div>
-                        </div>
-                    </div>
+                <div>
+                    <label class="block text-xs font-bold text-elevora-navy uppercase mb-1">Password</label>
+                    <input type="password" id="authPassword" required placeholder="••••••••" class="w-full px-3 py-2 border border-elevora-border rounded-xl text-sm focus:ring-2 focus:ring-elevora-blue">
                 </div>
-            </section>
 
-            <!-- VIEW: RESUME BUILDER -->
-            <section id="view-builder" class="view-panel hidden space-y-6">
-                <!-- Header -->
-                <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div id="regConfirmField" class="hidden">
+                    <label class="block text-xs font-bold text-elevora-navy uppercase mb-1">Confirm Password</label>
+                    <input type="password" id="authConfirmPassword" placeholder="••••••••" class="w-full px-3 py-2 border border-elevora-border rounded-xl text-sm focus:ring-2 focus:ring-elevora-blue">
+                </div>
+
+                <button type="submit" id="authSubmitBtn" class="w-full bg-elevora-blue hover:bg-elevora-blueDark text-white py-3 rounded-xl text-sm font-bold shadow-md hover:shadow-lg transition">
+                    Sign In
+                </button>
+            </form>
+
+            <div class="pt-4 border-t border-elevora-border text-center space-y-3">
+                <button onclick="instantDemoLogin()" class="text-xs font-bold text-elevora-blue hover:underline">
+                    ⚡ Or continue as Demo Candidate (1-Click)
+                </button>
+                <div>
+                    <button onclick="showLanding()" class="text-xs font-semibold text-elevora-muted hover:text-elevora-navy">
+                        &larr; Back to Landing Page
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================
+         PAGE 3: AUTHENTICATED PLATFORM (DASHBOARD + MODULES)
+    ======================================================== -->
+    <div id="page-app" class="hidden min-h-screen flex overflow-hidden">
+        
+        <!-- SIDEBAR -->
+        <aside class="w-64 bg-white border-r border-elevora-border flex flex-col justify-between z-20">
+            <div>
+                <!-- Brand Logo -->
+                <div class="p-6 border-b border-elevora-border flex items-center space-x-3 cursor-pointer" onclick="navigateTo('dashboard')">
+                    <div class="w-10 h-10 rounded-xl bg-elevora-blue flex items-center justify-center text-white font-extrabold text-xl shadow-md">
+                        E
+                    </div>
                     <div>
-                        <div class="flex items-center space-x-2">
-                            <h2 class="text-2xl font-extrabold text-elevora-navy">Smart Resume Builder</h2>
-                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">ATS Optimized</span>
-                        </div>
-                        <p class="text-xs text-elevora-muted mt-1">Design an ATS-compliant resume with live PDF generation and Overleaf LaTeX code export.</p>
-                    </div>
-
-                    <!-- Preset and Template Switchers -->
-                    <div class="flex items-center space-x-3">
-                        <select id="builderPresetSelect" onchange="loadPresetProfile()" class="text-xs font-semibold bg-slate-50 border border-elevora-border rounded-lg px-3 py-2 text-elevora-slate focus:ring-2 focus:ring-elevora-blue">
-                            <option value="cs">Preset: CS Graduate</option>
-                            <option value="fullstack">Preset: Full-Stack Developer</option>
-                        </select>
-                        <select id="builderTemplateSelect" class="text-xs font-semibold bg-slate-50 border border-elevora-border rounded-lg px-3 py-2 text-elevora-slate focus:ring-2 focus:ring-elevora-blue">
-                            <option value="Modern ATS Clean">Modern ATS Clean</option>
-                            <option value="Tech Minimalist">Tech Minimalist</option>
-                            <option value="Classic Academic">Classic Academic</option>
-                        </select>
+                        <h1 class="text-xl font-extrabold text-elevora-navy tracking-tight leading-none">ELEVORA</h1>
+                        <span class="text-xs text-elevora-muted font-medium">Career Intelligence</span>
                     </div>
                 </div>
 
-                <!-- Builder Split Screen -->
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                    <!-- Left: Form Controls (7 cols) -->
-                    <div class="lg:col-span-7 bg-white p-6 rounded-xl border border-elevora-border shadow-sm space-y-6">
-                        
-                        <!-- Navigation Tabs inside Builder -->
-                        <div class="flex border-b border-elevora-border overflow-x-auto space-x-6 text-sm font-bold">
-                            <button onclick="switchBuilderTab('contact')" id="btab-contact" class="builder-tab pb-3 text-elevora-blue border-b-2 border-elevora-blue">Contact</button>
-                            <button onclick="switchBuilderTab('summary')" id="btab-summary" class="builder-tab pb-3 text-elevora-muted hover:text-elevora-navy">Summary</button>
-                            <button onclick="switchBuilderTab('skills')" id="btab-skills" class="builder-tab pb-3 text-elevora-muted hover:text-elevora-navy">Skills</button>
-                            <button onclick="switchBuilderTab('education')" id="btab-education" class="builder-tab pb-3 text-elevora-muted hover:text-elevora-navy">Education</button>
-                            <button onclick="switchBuilderTab('projects')" id="btab-projects" class="builder-tab pb-3 text-elevora-muted hover:text-elevora-navy">Projects</button>
-                            <button onclick="switchBuilderTab('experience')" id="btab-experience" class="builder-tab pb-3 text-elevora-muted hover:text-elevora-navy">Experience</button>
+                <!-- User Info Pill -->
+                <div class="px-5 py-4">
+                    <div class="bg-elevora-sky/60 border border-elevora-blue/20 rounded-xl p-3 flex items-center space-x-3">
+                        <div class="w-9 h-9 rounded-full bg-elevora-blue text-white flex items-center justify-center font-bold text-sm" id="userAvatar">
+                            C
+                        </div>
+                        <div class="overflow-hidden">
+                            <div class="text-xs font-semibold text-elevora-blue uppercase tracking-wider">Candidate</div>
+                            <div class="text-sm font-bold text-elevora-navy truncate" id="userNameNav">Aditya Verma</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation Links -->
+                <nav class="px-3 space-y-1 text-sm font-medium">
+                    <button onclick="navigateTo('dashboard')" id="nav-dashboard" class="sidebar-item w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-elevora-slate hover:bg-elevora-sky/50 transition">
+                        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                        <span>Dashboard</span>
+                    </button>
+                    <button onclick="navigateTo('builder')" id="nav-builder" class="sidebar-item w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-elevora-slate hover:bg-elevora-sky/50 transition">
+                        <i data-lucide="file-edit" class="w-5 h-5"></i>
+                        <span>Smart Resume Builder</span>
+                    </button>
+                    <button onclick="navigateTo('analyzer')" id="nav-analyzer" class="sidebar-item w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-elevora-slate hover:bg-elevora-sky/50 transition">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                        <span>AI Resume Analyzer</span>
+                    </button>
+                    <button onclick="navigateTo('job-match')" id="nav-job-match" class="sidebar-item w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-elevora-slate hover:bg-elevora-sky/50 transition">
+                        <i data-lucide="crosshair" class="w-5 h-5"></i>
+                        <span>Job Matching & Gaps</span>
+                    </button>
+                    <button onclick="navigateTo('roadmaps')" id="nav-roadmaps" class="sidebar-item w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-elevora-slate hover:bg-elevora-sky/50 transition">
+                        <i data-lucide="map" class="w-5 h-5"></i>
+                        <span>Learning Roadmaps</span>
+                    </button>
+                    <button onclick="navigateTo('interview')" id="nav-interview" class="sidebar-item w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-elevora-slate hover:bg-elevora-sky/50 transition">
+                        <i data-lucide="mic" class="w-5 h-5"></i>
+                        <span>Mock Interview Prep</span>
+                    </button>
+                    <button onclick="navigateTo('profile')" id="nav-profile" class="sidebar-item w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-elevora-slate hover:bg-elevora-sky/50 transition">
+                        <i data-lucide="user" class="w-5 h-5"></i>
+                        <span>My Profile & Resumes</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Footer / API Docs -->
+            <div class="p-4 border-t border-elevora-border space-y-2">
+                <a href="/docs" target="_blank" class="w-full flex items-center justify-between px-3 py-2 text-xs font-semibold text-elevora-muted hover:text-elevora-blue transition rounded-lg hover:bg-slate-50">
+                    <span class="flex items-center space-x-2">
+                        <i data-lucide="code-2" class="w-4 h-4"></i>
+                        <span>FastAPI Swagger Docs</span>
+                    </span>
+                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                </a>
+                <button onclick="signOut()" class="w-full flex items-center space-x-2 px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-lg transition">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                    <span>Sign Out</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT WRAPPER -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Top Navbar -->
+            <header class="h-16 bg-white border-b border-elevora-border px-8 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <span class="text-sm font-semibold text-elevora-muted">Platform</span>
+                    <span class="text-elevora-muted/40">/</span>
+                    <span class="text-sm font-bold text-elevora-navy" id="breadcrumbTitle">Dashboard</span>
+                </div>
+
+                <div class="flex items-center space-x-4">
+                    <span class="hidden md:inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 mr-2 animate-pulse"></span>
+                        FastAPI Engine Active
+                    </span>
+                    <button onclick="navigateTo('builder')" class="bg-elevora-blue hover:bg-elevora-blueDark text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition flex items-center space-x-2">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>Draft New Resume</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Main Dynamic Scrollable Content -->
+            <main class="flex-1 overflow-y-auto custom-scrollbar p-8 bg-[#F8FAFC]">
+                
+                <!-- VIEW: DASHBOARD -->
+                <section id="view-dashboard" class="view-panel space-y-8">
+                    <!-- Hero Greeting Banner -->
+                    <div class="bg-gradient-to-r from-elevora-navy via-elevora-navyLight to-elevora-blue rounded-2xl p-8 text-white shadow-lg relative overflow-hidden">
+                        <div class="relative z-10 max-w-2xl">
+                            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-white/15 text-elevora-sky border border-white/20 mb-3">
+                                Placement Readiness Hub
+                            </span>
+                            <h2 class="text-3xl font-extrabold mb-2" id="heroGreeting">Welcome back, Candidate 👋</h2>
+                            <p class="text-elevora-sky/90 text-sm leading-relaxed mb-6">
+                                Target Career Goal: <strong class="text-white" id="heroTargetRole">Software Engineer</strong>. Elevora continuously calculates your ATS scores, bridges missing skill requirements, and prepares you for mock interview rounds.
+                            </p>
+                            <div class="flex items-center space-x-3">
+                                <button onclick="navigateTo('job-match')" class="bg-white text-elevora-navy hover:bg-slate-100 px-5 py-2.5 rounded-lg text-sm font-bold shadow transition flex items-center space-x-2">
+                                    <i data-lucide="crosshair" class="w-4 h-4 text-elevora-blue"></i>
+                                    <span>Match Target Job</span>
+                                </button>
+                                <button onclick="navigateTo('analyzer')" class="bg-white/10 hover:bg-white/20 text-white border border-white/30 px-5 py-2.5 rounded-lg text-sm font-semibold transition">
+                                    Scan Existing Resume
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4 Metrics Row -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                        <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm hover:border-elevora-blue transition">
+                            <div class="flex justify-between items-start text-elevora-muted mb-2">
+                                <span class="text-xs font-bold uppercase tracking-wider">Resumes in Library</span>
+                                <i data-lucide="file-text" class="w-5 h-5 text-elevora-navy"></i>
+                            </div>
+                            <div class="text-3xl font-extrabold text-elevora-navy" id="statResumes">0</div>
+                            <div class="text-xs text-elevora-muted mt-1">Saved ATS templates</div>
                         </div>
 
-                        <!-- Tab: Contact -->
-                        <div id="bsec-contact" class="bsec-panel space-y-4">
+                        <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm hover:border-elevora-blue transition">
+                            <div class="flex justify-between items-start text-elevora-muted mb-2">
+                                <span class="text-xs font-bold uppercase tracking-wider">Latest ATS Score</span>
+                                <i data-lucide="shield-check" class="w-5 h-5 text-elevora-blue"></i>
+                            </div>
+                            <div class="text-3xl font-extrabold text-elevora-blue" id="statAts">--</div>
+                            <div class="text-xs text-elevora-muted mt-1" id="statAtsSub">No scan run yet</div>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm hover:border-elevora-blue transition">
+                            <div class="flex justify-between items-start text-elevora-muted mb-2">
+                                <span class="text-xs font-bold uppercase tracking-wider">Job Match Fit</span>
+                                <i data-lucide="target" class="w-5 h-5 text-emerald-600"></i>
+                            </div>
+                            <div class="text-3xl font-extrabold text-emerald-600" id="statJobMatch">--</div>
+                            <div class="text-xs text-elevora-muted mt-1" id="statJobSub">Run Job Matcher</div>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm hover:border-elevora-blue transition">
+                            <div class="flex justify-between items-start text-elevora-muted mb-2">
+                                <span class="text-xs font-bold uppercase tracking-wider">Skills Mastered</span>
+                                <i data-lucide="award" class="w-5 h-5 text-amber-500"></i>
+                            </div>
+                            <div class="text-3xl font-extrabold text-amber-500" id="statRoadmaps">0</div>
+                            <div class="text-xs text-elevora-muted mt-1">Active milestones</div>
+                        </div>
+                    </div>
+
+                    <!-- Split: Placement Readiness Index vs Recommended Next Action -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm flex flex-col items-center justify-center text-center">
+                            <h3 class="text-sm font-bold text-elevora-navy uppercase tracking-wider mb-4">Placement Readiness Index</h3>
+                            <div class="relative w-44 h-44 mb-3">
+                                <canvas id="readinessChart"></canvas>
+                                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                    <span class="text-4xl font-extrabold text-elevora-navy" id="readinessScoreVal">72</span>
+                                    <span class="text-xs text-elevora-muted font-bold">/100</span>
+                                </div>
+                            </div>
+                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800" id="readinessTier">
+                                Placement Ready
+                            </span>
+                        </div>
+
+                        <div class="lg:col-span-2 bg-white p-6 rounded-xl border border-elevora-border shadow-sm flex flex-col justify-between">
                             <div>
-                                <label class="block text-xs font-bold text-elevora-navy uppercase mb-1">Full Name</label>
-                                <input type="text" id="rf_name" value="Aditya Verma" class="w-full px-3 py-2 border border-elevora-border rounded-lg text-sm focus:ring-2 focus:ring-elevora-blue">
+                                <div class="flex items-center justify-between mb-3">
+                                    <h3 class="text-base font-bold text-elevora-navy flex items-center space-x-2">
+                                        <i data-lucide="sparkles" class="w-5 h-5 text-elevora-blue"></i>
+                                        <span>Recommended Next Action</span>
+                                    </h3>
+                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-elevora-sky text-elevora-blue border border-elevora-blue/20">
+                                        High Impact
+                                    </span>
+                                </div>
+                                <p class="text-sm text-elevora-slate leading-relaxed mb-6" id="actionText">
+                                    Compare your resume against an active job description to discover mandatory technical keywords you are currently missing.
+                                </p>
                             </div>
-                            <div class="grid grid-cols-2 gap-4">
-                                <div>
-                                    <label class="block text-xs font-bold text-elevora-navy uppercase mb-1">Email Address</label>
-                                    <input type="email" id="rf_email" value="aditya.verma@example.com" class="w-full px-3 py-2 border border-elevora-border rounded-lg text-sm focus:ring-2 focus:ring-elevora-blue">
+
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-center justify-between">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 rounded-lg bg-elevora-blue/10 flex items-center justify-center text-elevora-blue">
+                                        <i data-lucide="arrow-right-circle" class="w-6 h-6"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm font-bold text-elevora-navy" id="actionTitle">Analyze Job Alignment</div>
+                                        <div class="text-xs text-elevora-muted">Estimated time: 3 mins</div>
+                                    </div>
                                 </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-elevora-navy uppercase mb-1">Phone Number</label>
-                                    <input type="text" id="rf_phone" value="+91 98765 43210" class="w-full px-3 py-2 border border-elevora-border rounded-lg text-sm focus:ring-2 focus:ring-elevora-blue">
-                                </div>
+                                <button onclick="navigateTo('job-match')" class="bg-elevora-blue hover:bg-elevora-blueDark text-white px-5 py-2 rounded-lg text-sm font-bold shadow transition">
+                                    Start Now &rarr;
+                                </button>
                             </div>
-                            <div>
-                                <label class="block text-xs font-bold text-elevora-navy uppercase mb-1">Location (City, Country)</label>
-                                <input type="text" id="rf_location" value="Bengaluru, India" class="w-full px-3 py-2 border border-elevora-border rounded-lg text-sm focus:ring-2 focus:ring-elevora-blue">
+                        </div>
+                    </div>
+
+                    <!-- Split: Recent Resumes & Active Roadmaps -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-base font-bold text-elevora-navy">Recent Resumes</h3>
+                                <button onclick="navigateTo('profile')" class="text-xs font-bold text-elevora-blue hover:underline">View All</button>
                             </div>
-                            <div class="grid grid-cols-2 gap-4">
-                                <div>
-                                    <label class="block text-xs font-bold text-elevora-navy uppercase mb-1">LinkedIn Profile</label>
-                                    <input type="text" id="rf_linkedin" value="linkedin.com/in/adityaverma" class="w-full px-3 py-2 border border-elevora-border rounded-lg text-sm focus:ring-2 focus:ring-elevora-blue">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-elevora-navy uppercase mb-1">GitHub Profile</label>
-                                    <input type="text" id="rf_github" value="github.com/adityaverma" class="w-full px-3 py-2 border border-elevora-border rounded-lg text-sm focus:ring-2 focus:ring-elevora-blue">
-                                </div>
+                            <div id="recentResumesList" class="space-y-3">
+                                <div class="text-sm text-elevora-muted">Loading your resumes...</div>
                             </div>
                         </div>
 
-                        <!-- Tab: Summary -->
-                        <div id="bsec-summary" class="bsec-panel hidden space-y-4">
-                            <div>
-                                <label class="block text-xs font-bold text-elevora-navy uppercase mb-1">Professional Summary / Objective</label>
-                                <textarea id="rf_summary" rows="4" class="w-full px-3 py-2 border border-elevora-border rounded-lg text-sm focus:ring-2 focus:ring-elevora-blue">High-performing Computer Science graduate with strong foundations in Data Structures, Algorithms, and Python backend engineering. Passionate about designing robust distributed microservices and scalable web applications.</textarea>
-                                <span class="text-xs text-elevora-muted">Tip: Keep to 2-3 concise sentences showcasing technical focus and problem-solving passion.</span>
+                        <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-base font-bold text-elevora-navy">Active Skill Roadmaps</h3>
+                                <button onclick="navigateTo('roadmaps')" class="text-xs font-bold text-elevora-blue hover:underline">Explore Roadmaps</button>
+                            </div>
+                            <div id="recentRoadmapsList" class="space-y-3">
+                                <div class="text-sm text-elevora-muted">Loading active roadmaps...</div>
                             </div>
                         </div>
+                    </div>
+                </section>
 
-                        <!-- Tab: Skills -->
-                        <div id="bsec-skills" class="bsec-panel hidden space-y-4">
-                            <div>
-                                <label class="block text-xs font-bold text-elevora-navy uppercase mb-1">Programming Languages</label>
-                                <input type="text" id="rf_skills_lang" value="Python, Java, C++, SQL, JavaScript" class="w-full px-3 py-2 border border-elevora-border rounded-lg text-sm focus:ring-2 focus:ring-elevora-blue">
+                <!-- VIEW: RESUME BUILDER -->
+                <section id="view-builder" class="view-panel hidden space-y-6">
+                    <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <div class="flex items-center space-x-2">
+                                <h2 class="text-2xl font-extrabold text-elevora-navy">Smart Resume Builder</h2>
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">ATS Optimized</span>
                             </div>
-                            <div>
-                                <label class="block text-xs font-bold text-elevora-navy uppercase mb-1">Frameworks & Web Tech</label>
-                                <input type="text" id="rf_skills_fw" value="FastAPI, Flask, React, RESTful APIs" class="w-full px-3 py-2 border border-elevora-border rounded-lg text-sm focus:ring-2 focus:ring-elevora-blue">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-elevora-navy uppercase mb-1">Databases & Cloud Tools</label>
-                                <input type="text" id="rf_skills_tools" value="PostgreSQL, SQLite, Git, GitHub, Docker, Linux" class="w-full px-3 py-2 border border-elevora-border rounded-lg text-sm focus:ring-2 focus:ring-elevora-blue">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-elevora-navy uppercase mb-1">Core Competencies</label>
-                                <input type="text" id="rf_skills_core" value="Object-Oriented Programming (OOP), Data Structures & Algorithms, System Design" class="w-full px-3 py-2 border border-elevora-border rounded-lg text-sm focus:ring-2 focus:ring-elevora-blue">
-                            </div>
+                            <p class="text-xs text-elevora-muted mt-1">Design an ATS-compliant resume with live PDF generation and Overleaf LaTeX code export.</p>
                         </div>
 
-                        <!-- Tab: Education -->
-                        <div id="bsec-education" class="bsec-panel hidden space-y-4">
-                            <div class="p-4 border border-elevora-border rounded-xl bg-slate-50 space-y-3">
-                                <div class="font-bold text-sm text-elevora-navy">Primary Degree</div>
+                        <div class="flex items-center space-x-3">
+                            <select id="builderPresetSelect" onchange="loadPresetProfile()" class="text-xs font-semibold bg-slate-50 border border-elevora-border rounded-lg px-3 py-2 text-elevora-slate focus:ring-2 focus:ring-elevora-blue">
+                                <option value="cs">Preset: CS Graduate</option>
+                                <option value="fullstack">Preset: Full-Stack Developer</option>
+                            </select>
+                            <select id="builderTemplateSelect" class="text-xs font-semibold bg-slate-50 border border-elevora-border rounded-lg px-3 py-2 text-elevora-slate focus:ring-2 focus:ring-elevora-blue">
+                                <option value="Modern ATS Clean">Modern ATS Clean</option>
+                                <option value="Tech Minimalist">Tech Minimalist</option>
+                                <option value="Classic Academic">Classic Academic</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <div class="lg:col-span-7 bg-white p-6 rounded-xl border border-elevora-border shadow-sm space-y-6">
+                            <div class="flex border-b border-elevora-border overflow-x-auto space-x-6 text-sm font-bold">
+                                <button onclick="switchBuilderTab('contact')" id="btab-contact" class="builder-tab pb-3 text-elevora-blue border-b-2 border-elevora-blue">Contact</button>
+                                <button onclick="switchBuilderTab('summary')" id="btab-summary" class="builder-tab pb-3 text-elevora-muted hover:text-elevora-navy">Summary</button>
+                                <button onclick="switchBuilderTab('skills')" id="btab-skills" class="builder-tab pb-3 text-elevora-muted hover:text-elevora-navy">Skills</button>
+                                <button onclick="switchBuilderTab('education')" id="btab-education" class="builder-tab pb-3 text-elevora-muted hover:text-elevora-navy">Education</button>
+                                <button onclick="switchBuilderTab('projects')" id="btab-projects" class="builder-tab pb-3 text-elevora-muted hover:text-elevora-navy">Projects</button>
+                                <button onclick="switchBuilderTab('experience')" id="btab-experience" class="builder-tab pb-3 text-elevora-muted hover:text-elevora-navy">Experience</button>
+                            </div>
+
+                            <!-- Form sections -->
+                            <div id="bsec-contact" class="bsec-panel space-y-4">
                                 <div>
-                                    <label class="block text-xs font-bold text-elevora-muted mb-1">Degree Program</label>
-                                    <input type="text" id="rf_edu_degree" value="B.Tech in Computer Science and Engineering" class="w-full px-3 py-2 bg-white border border-elevora-border rounded-lg text-sm">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-elevora-muted mb-1">College / University</label>
-                                    <input type="text" id="rf_edu_inst" value="National Institute of Technology" class="w-full px-3 py-2 bg-white border border-elevora-border rounded-lg text-sm">
+                                    <label class="block text-xs font-bold text-elevora-navy uppercase mb-1">Full Name</label>
+                                    <input type="text" id="rf_name" value="Aditya Verma" class="w-full px-3 py-2 border border-elevora-border rounded-lg text-sm">
                                 </div>
                                 <div class="grid grid-cols-2 gap-4">
                                     <div>
-                                        <label class="block text-xs font-bold text-elevora-muted mb-1">Graduation Period</label>
-                                        <input type="text" id="rf_edu_year" value="2022 - 2026" class="w-full px-3 py-2 bg-white border border-elevora-border rounded-lg text-sm">
+                                        <label class="block text-xs font-bold text-elevora-navy uppercase mb-1">Email Address</label>
+                                        <input type="email" id="rf_email" value="aditya.verma@example.com" class="w-full px-3 py-2 border border-elevora-border rounded-lg text-sm">
                                     </div>
                                     <div>
-                                        <label class="block text-xs font-bold text-elevora-muted mb-1">CGPA / Grade</label>
+                                        <label class="block text-xs font-bold text-elevora-navy uppercase mb-1">Phone Number</label>
+                                        <input type="text" id="rf_phone" value="+91 98765 43210" class="w-full px-3 py-2 border border-elevora-border rounded-lg text-sm">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-elevora-navy uppercase mb-1">Location (City, Country)</label>
+                                    <input type="text" id="rf_location" value="Bengaluru, India" class="w-full px-3 py-2 border border-elevora-border rounded-lg text-sm">
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-bold text-elevora-navy uppercase mb-1">LinkedIn Profile</label>
+                                        <input type="text" id="rf_linkedin" value="linkedin.com/in/adityaverma" class="w-full px-3 py-2 border border-elevora-border rounded-lg text-sm">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-elevora-navy uppercase mb-1">GitHub Profile</label>
+                                        <input type="text" id="rf_github" value="github.com/adityaverma" class="w-full px-3 py-2 border border-elevora-border rounded-lg text-sm">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="bsec-summary" class="bsec-panel hidden space-y-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-elevora-navy uppercase mb-1">Professional Summary / Objective</label>
+                                    <textarea id="rf_summary" rows="4" class="w-full px-3 py-2 border border-elevora-border rounded-lg text-sm">High-performing Computer Science graduate with strong foundations in Data Structures, Algorithms, and Python backend engineering. Passionate about designing robust distributed microservices and scalable web applications.</textarea>
+                                </div>
+                            </div>
+
+                            <div id="bsec-skills" class="bsec-panel hidden space-y-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-elevora-navy uppercase mb-1">Programming Languages</label>
+                                    <input type="text" id="rf_skills_lang" value="Python, Java, C++, SQL, JavaScript" class="w-full px-3 py-2 border border-elevora-border rounded-lg text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-elevora-navy uppercase mb-1">Frameworks & Web Tech</label>
+                                    <input type="text" id="rf_skills_fw" value="FastAPI, Flask, React, RESTful APIs" class="w-full px-3 py-2 border border-elevora-border rounded-lg text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-elevora-navy uppercase mb-1">Databases & Cloud Tools</label>
+                                    <input type="text" id="rf_skills_tools" value="PostgreSQL, SQLite, Git, GitHub, Docker, Linux" class="w-full px-3 py-2 border border-elevora-border rounded-lg text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-elevora-navy uppercase mb-1">Core Competencies</label>
+                                    <input type="text" id="rf_skills_core" value="Object-Oriented Programming (OOP), Data Structures & Algorithms, System Design" class="w-full px-3 py-2 border border-elevora-border rounded-lg text-sm">
+                                </div>
+                            </div>
+
+                            <div id="bsec-education" class="bsec-panel hidden space-y-4">
+                                <div class="p-4 border border-elevora-border rounded-xl bg-slate-50 space-y-3">
+                                    <input type="text" id="rf_edu_degree" value="B.Tech in Computer Science and Engineering" class="w-full px-3 py-2 bg-white border border-elevora-border rounded-lg text-sm font-bold">
+                                    <input type="text" id="rf_edu_inst" value="National Institute of Technology" class="w-full px-3 py-2 bg-white border border-elevora-border rounded-lg text-sm">
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <input type="text" id="rf_edu_year" value="2022 - 2026" class="w-full px-3 py-2 bg-white border border-elevora-border rounded-lg text-sm">
                                         <input type="text" id="rf_edu_score" value="8.7 / 10.0 CGPA" class="w-full px-3 py-2 bg-white border border-elevora-border rounded-lg text-sm">
                                     </div>
                                 </div>
                             </div>
-                        </div>
 
-                        <!-- Tab: Projects -->
-                        <div id="bsec-projects" class="bsec-panel hidden space-y-4">
-                            <div class="p-4 border border-elevora-border rounded-xl bg-slate-50 space-y-3">
-                                <div class="font-bold text-sm text-elevora-navy">Project #1</div>
-                                <div>
-                                    <label class="block text-xs font-bold text-elevora-muted mb-1">Project Title</label>
-                                    <input type="text" id="rf_proj1_title" value="ELEVORA - Career Intelligence & Resume Platform" class="w-full px-3 py-2 bg-white border border-elevora-border rounded-lg text-sm">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-elevora-muted mb-1">Technologies Used</label>
+                            <div id="bsec-projects" class="bsec-panel hidden space-y-4">
+                                <div class="p-4 border border-elevora-border rounded-xl bg-slate-50 space-y-3">
+                                    <input type="text" id="rf_proj1_title" value="ELEVORA - Career Intelligence & Resume Platform" class="w-full px-3 py-2 bg-white border border-elevora-border rounded-lg text-sm font-bold">
                                     <input type="text" id="rf_proj1_tech" value="Python, FastAPI, NLP, ReportLab, SQLite" class="w-full px-3 py-2 bg-white border border-elevora-border rounded-lg text-sm">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-elevora-muted mb-1">Accomplishment Bullets (one per line)</label>
                                     <textarea id="rf_proj1_bullets" rows="3" class="w-full px-3 py-2 bg-white border border-elevora-border rounded-lg text-sm">Architected career intelligence platform serving automated ATS scoring and skill gap analysis.
 Engineered multi-format document parsers handling PDF, DOCX, and TXT files.
 Implemented mock interview simulators with structured STAR answer feedback.</textarea>
                                 </div>
                             </div>
-                        </div>
 
-                        <!-- Tab: Experience -->
-                        <div id="bsec-experience" class="bsec-panel hidden space-y-4">
-                            <div class="p-4 border border-elevora-border rounded-xl bg-slate-50 space-y-3">
-                                <div class="font-bold text-sm text-elevora-navy">Experience / Internship #1</div>
-                                <div class="grid grid-cols-2 gap-4">
-                                    <div>
-                                        <label class="block text-xs font-bold text-elevora-muted mb-1">Role / Designation</label>
-                                        <input type="text" id="rf_exp1_role" value="Software Engineering Intern" class="w-full px-3 py-2 bg-white border border-elevora-border rounded-lg text-sm">
-                                    </div>
-                                    <div>
-                                        <label class="block text-xs font-bold text-elevora-muted mb-1">Company Name</label>
+                            <div id="bsec-experience" class="bsec-panel hidden space-y-4">
+                                <div class="p-4 border border-elevora-border rounded-xl bg-slate-50 space-y-3">
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <input type="text" id="rf_exp1_role" value="Software Engineering Intern" class="w-full px-3 py-2 bg-white border border-elevora-border rounded-lg text-sm font-bold">
                                         <input type="text" id="rf_exp1_comp" value="NextGen Cloud Labs" class="w-full px-3 py-2 bg-white border border-elevora-border rounded-lg text-sm">
                                     </div>
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-elevora-muted mb-1">Duration</label>
                                     <input type="text" id="rf_exp1_dur" value="June 2025 - August 2025" class="w-full px-3 py-2 bg-white border border-elevora-border rounded-lg text-sm">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-elevora-muted mb-1">Responsibilities & Metrics (one per line)</label>
                                     <textarea id="rf_exp1_bullets" rows="2" class="w-full px-3 py-2 bg-white border border-elevora-border rounded-lg text-sm">Engineered REST APIs and resolved 20+ backend regression defects in production.
 Collaborated in bi-weekly Agile sprints and participated in rigorous peer code reviews on GitHub.</textarea>
                                 </div>
                             </div>
-                        </div>
 
-                        <!-- Save & Download Bar -->
-                        <div class="pt-4 border-t border-elevora-border flex items-center justify-between">
-                            <input type="text" id="rf_save_title" value="My Official Resume" class="w-1/2 px-3 py-2 border border-elevora-border rounded-lg text-sm">
-                            <div class="flex space-x-3">
-                                <button onclick="saveResumeDraft()" class="bg-elevora-navy hover:bg-elevora-navyLight text-white px-4 py-2 rounded-lg text-sm font-semibold transition">
-                                    Save to Account
-                                </button>
-                                <button onclick="downloadPdfDirect()" class="bg-elevora-blue hover:bg-elevora-blueDark text-white px-4 py-2 rounded-lg text-sm font-semibold shadow transition flex items-center space-x-2">
-                                    <i data-lucide="download" class="w-4 h-4"></i>
-                                    <span>Download PDF</span>
-                                </button>
+                            <div class="pt-4 border-t border-elevora-border flex items-center justify-between">
+                                <input type="text" id="rf_save_title" value="My Official Resume" class="w-1/2 px-3 py-2 border border-elevora-border rounded-lg text-sm">
+                                <div class="flex space-x-3">
+                                    <button onclick="saveResumeDraft()" class="bg-elevora-navy hover:bg-elevora-navyLight text-white px-4 py-2 rounded-lg text-sm font-semibold transition">
+                                        Save to Account
+                                    </button>
+                                    <button onclick="downloadPdfDirect()" class="bg-elevora-blue hover:bg-elevora-blueDark text-white px-4 py-2 rounded-lg text-sm font-semibold shadow transition flex items-center space-x-2">
+                                        <i data-lucide="download" class="w-4 h-4"></i>
+                                        <span>Download PDF</span>
+                                    </button>
+                                </div>
                             </div>
                         </div>
 
-                    </div>
-
-                    <!-- Right: Live Visual Preview Snapshot (5 cols) -->
-                    <div class="lg:col-span-5 bg-white p-6 rounded-xl border border-elevora-border shadow-sm flex flex-col justify-between">
-                        <div>
-                            <div class="flex items-center justify-between mb-4">
-                                <h3 class="text-sm font-bold text-elevora-navy uppercase tracking-wider">Live Document Snapshot</h3>
-                                <button onclick="showLatexModal()" class="text-xs font-bold text-elevora-blue hover:underline flex items-center space-x-1">
-                                    <i data-lucide="code" class="w-3.5 h-3.5"></i>
-                                    <span>LaTeX Source</span>
-                                </button>
-                            </div>
-
-                            <!-- Styled Resume Card -->
-                            <div class="bg-slate-50 border border-slate-200 rounded-lg p-5 font-sans space-y-4">
-                                <div class="text-center border-b-2 border-elevora-blue pb-3">
-                                    <h4 class="text-xl font-extrabold text-elevora-navy uppercase tracking-tight" id="prev_name">Aditya Verma</h4>
-                                    <p class="text-xs text-elevora-muted mt-1" id="prev_contact">
-                                        aditya.verma@example.com &bull; +91 98765 43210 &bull; Bengaluru, India
-                                    </p>
+                        <!-- Right: Preview -->
+                        <div class="lg:col-span-5 bg-white p-6 rounded-xl border border-elevora-border shadow-sm flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="text-sm font-bold text-elevora-navy uppercase tracking-wider">Live Document Snapshot</h3>
+                                    <button onclick="showLatexModal()" class="text-xs font-bold text-elevora-blue hover:underline flex items-center space-x-1">
+                                        <i data-lucide="code" class="w-3.5 h-3.5"></i>
+                                        <span>LaTeX Source</span>
+                                    </button>
                                 </div>
 
-                                <div>
-                                    <span class="text-xs font-bold text-elevora-navy uppercase tracking-wider">Professional Summary</span>
-                                    <p class="text-xs text-elevora-slate mt-1 leading-relaxed" id="prev_summary">
-                                        High-performing Computer Science graduate with strong foundations in Data Structures, Algorithms, and Python backend engineering.
-                                    </p>
-                                </div>
-
-                                <div>
-                                    <span class="text-xs font-bold text-elevora-navy uppercase tracking-wider">Education</span>
-                                    <div class="text-xs text-elevora-slate mt-1 flex justify-between">
-                                        <strong id="prev_degree">B.Tech in Computer Science and Engineering</strong>
-                                        <span id="prev_year">2022 - 2026</span>
+                                <div class="bg-slate-50 border border-slate-200 rounded-lg p-5 font-sans space-y-4">
+                                    <div class="text-center border-b-2 border-elevora-blue pb-3">
+                                        <h4 class="text-xl font-extrabold text-elevora-navy uppercase" id="prev_name">Aditya Verma</h4>
+                                        <p class="text-xs text-elevora-muted mt-1" id="prev_contact">
+                                            aditya.verma@example.com &bull; +91 98765 43210 &bull; Bengaluru, India
+                                        </p>
                                     </div>
-                                    <div class="text-xs text-elevora-muted" id="prev_inst">National Institute of Technology</div>
-                                </div>
-
-                                <div>
-                                    <span class="text-xs font-bold text-elevora-navy uppercase tracking-wider">Core Skills</span>
-                                    <p class="text-xs text-elevora-slate mt-1" id="prev_skills">Python, Java, C++, SQL, FastAPI, React, PostgreSQL, Docker</p>
-                                </div>
-
-                                <div>
-                                    <span class="text-xs font-bold text-elevora-navy uppercase tracking-wider">Key Projects</span>
-                                    <div class="text-xs text-elevora-slate mt-1">
-                                        <strong id="prev_proj_title">ELEVORA - Career Intelligence & Resume Platform</strong>
+                                    <div>
+                                        <span class="text-xs font-bold text-elevora-navy uppercase">Summary</span>
+                                        <p class="text-xs text-elevora-slate mt-1" id="prev_summary">
+                                            High-performing Computer Science graduate with strong foundations in Data Structures, Algorithms, and Python backend engineering.
+                                        </p>
+                                    </div>
+                                    <div>
+                                        <span class="text-xs font-bold text-elevora-navy uppercase">Education</span>
+                                        <div class="text-xs text-elevora-slate mt-1 flex justify-between">
+                                            <strong id="prev_degree">B.Tech in Computer Science and Engineering</strong>
+                                            <span id="prev_year">2022 - 2026</span>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <span class="text-xs font-bold text-elevora-navy uppercase">Core Skills</span>
+                                        <p class="text-xs text-elevora-slate mt-1" id="prev_skills">Python, Java, C++, SQL, FastAPI, React, PostgreSQL, Docker</p>
                                     </div>
                                 </div>
                             </div>
-                        </div>
-
-                        <div class="mt-6 pt-4 border-t border-elevora-border text-center">
-                            <span class="text-xs text-emerald-600 font-semibold flex items-center justify-center space-x-1">
-                                <i data-lucide="check-circle" class="w-4 h-4"></i>
-                                <span>Zero LaTeX compiler dependencies &bull; 100% Pure Python PDF generation</span>
-                            </span>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- VIEW: RESUME ANALYZER -->
-            <section id="view-analyzer" class="view-panel hidden space-y-6">
-                <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm">
-                    <h2 class="text-2xl font-extrabold text-elevora-navy">AI Resume Analyzer & ATS Scorecard</h2>
-                    <p class="text-xs text-elevora-muted mt-1">Upload your PDF/DOCX resume to receive an explainable 0–100 ATS score, keyword coverage audit, and bullet point transformation.</p>
-
-                    <!-- Dropzone -->
-                    <div class="mt-6 border-2 border-dashed border-elevora-border rounded-2xl p-8 text-center hover:border-elevora-blue transition bg-slate-50/50">
-                        <i data-lucide="upload-cloud" class="w-12 h-12 text-elevora-blue mx-auto mb-3"></i>
-                        <h4 class="text-base font-bold text-elevora-navy mb-1">Drag & Drop Resume File</h4>
-                        <p class="text-xs text-elevora-muted mb-4">Supports PDF, DOCX, and TXT files (Up to 5MB)</p>
-                        <input type="file" id="resumeFileInput" class="hidden" accept=".pdf,.docx,.doc,.txt" onchange="handleFileUpload(event)">
-                        <button onclick="document.getElementById('resumeFileInput').click()" class="bg-elevora-blue hover:bg-elevora-blueDark text-white px-5 py-2.5 rounded-lg text-sm font-bold shadow transition">
-                            Browse Computer
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Analysis Results (Hidden until analyzed) -->
-                <div id="analyzerResults" class="space-y-6 hidden">
-                    <!-- Gauge and Breakdown Row -->
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        <!-- Score Box -->
-                        <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm flex flex-col items-center justify-center text-center">
-                            <div class="text-xs font-bold text-elevora-muted uppercase tracking-wider mb-2">Overall ATS Score</div>
-                            <div class="text-6xl font-extrabold text-elevora-blue" id="atsScoreDisplay">84</div>
-                            <div class="text-sm font-bold text-elevora-navy mt-1">/100</div>
-                            <span class="mt-3 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800" id="atsTierDisplay">
-                                Excellent (ATS Ready)
-                            </span>
-                        </div>
-
-                        <!-- 4 Pillars -->
-                        <div class="md:col-span-2 bg-white p-6 rounded-xl border border-elevora-border shadow-sm space-y-4">
-                            <h3 class="text-base font-bold text-elevora-navy">Screening Category Breakdown</h3>
-                            
-                            <div>
-                                <div class="flex justify-between text-xs font-bold mb-1">
-                                    <span>Structure & Essential Sections</span>
-                                    <span id="cat_sections_score">25 / 25 pts</span>
-                                </div>
-                                <div class="w-full bg-slate-100 rounded-full h-2">
-                                    <div class="bg-emerald-500 h-2 rounded-full" id="cat_sections_bar" style="width: 100%"></div>
-                                </div>
-                            </div>
-
-                            <div>
-                                <div class="flex justify-between text-xs font-bold mb-1">
-                                    <span>Contact & Professional Links</span>
-                                    <span id="cat_contact_score">15 / 15 pts</span>
-                                </div>
-                                <div class="w-full bg-slate-100 rounded-full h-2">
-                                    <div class="bg-elevora-blue h-2 rounded-full" id="cat_contact_bar" style="width: 100%"></div>
-                                </div>
-                            </div>
-
-                            <div>
-                                <div class="flex justify-between text-xs font-bold mb-1">
-                                    <span>Technical Keywords & Taxonomy</span>
-                                    <span id="cat_skills_score">24 / 30 pts</span>
-                                </div>
-                                <div class="w-full bg-slate-100 rounded-full h-2">
-                                    <div class="bg-elevora-blue h-2 rounded-full" id="cat_skills_bar" style="width: 80%"></div>
-                                </div>
-                            </div>
-
-                            <div>
-                                <div class="flex justify-between text-xs font-bold mb-1">
-                                    <span>Action Verbs & Quantifiable Results</span>
-                                    <span id="cat_bullets_score">20 / 30 pts</span>
-                                </div>
-                                <div class="w-full bg-slate-100 rounded-full h-2">
-                                    <div class="bg-amber-500 h-2 rounded-full" id="cat_bullets_bar" style="width: 66%"></div>
-                                </div>
+                            <div class="mt-6 pt-4 border-t border-elevora-border text-center text-xs text-emerald-600 font-semibold">
+                                ✅ Pure-Python ReportLab Rendering (Zero LaTeX Installation Needed)
                             </div>
                         </div>
                     </div>
+                </section>
 
-                    <!-- Skills & Sections -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm">
-                            <h3 class="text-base font-bold text-elevora-navy mb-3">Detected Technical Competencies</h3>
-                            <div id="detectedSkillsPills" class="flex flex-wrap gap-2"></div>
-                        </div>
-
-                        <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm">
-                            <h3 class="text-base font-bold text-elevora-navy mb-3">Structural Headings Audit</h3>
-                            <div id="structuralAuditBox" class="text-xs text-elevora-slate space-y-2"></div>
-                        </div>
-                    </div>
-
-                    <!-- Suggestions Checklist -->
+                <!-- VIEW: RESUME ANALYZER -->
+                <section id="view-analyzer" class="view-panel hidden space-y-6">
                     <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm">
-                        <h3 class="text-base font-bold text-elevora-navy mb-3">Actionable Improvement Checklist</h3>
-                        <div id="atsSuggestionsList" class="space-y-2.5 text-sm text-elevora-slate"></div>
+                        <h2 class="text-2xl font-extrabold text-elevora-navy">AI Resume Analyzer & ATS Scorecard</h2>
+                        <p class="text-xs text-elevora-muted mt-1">Upload your PDF/DOCX resume to receive an explainable 0–100 ATS score, keyword coverage audit, and bullet point transformation.</p>
+
+                        <div class="mt-6 border-2 border-dashed border-elevora-border rounded-2xl p-8 text-center hover:border-elevora-blue transition bg-slate-50/50">
+                            <i data-lucide="upload-cloud" class="w-12 h-12 text-elevora-blue mx-auto mb-3"></i>
+                            <h4 class="text-base font-bold text-elevora-navy mb-1">Drag & Drop Resume File</h4>
+                            <p class="text-xs text-elevora-muted mb-4">Supports PDF, DOCX, and TXT files (Up to 5MB)</p>
+                            <input type="file" id="resumeFileInput" class="hidden" accept=".pdf,.docx,.doc,.txt" onchange="handleFileUpload(event)">
+                            <button onclick="document.getElementById('resumeFileInput').click()" class="bg-elevora-blue hover:bg-elevora-blueDark text-white px-5 py-2.5 rounded-lg text-sm font-bold shadow transition">
+                                Browse Computer
+                            </button>
+                        </div>
                     </div>
-                </div>
-            </section>
 
-            <!-- VIEW: JOB MATCHING -->
-            <section id="view-job-match" class="view-panel hidden space-y-6">
-                <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm">
-                    <h2 class="text-2xl font-extrabold text-elevora-navy">Job Intelligence & Skill Gap Analyzer</h2>
-                    <p class="text-xs text-elevora-muted mt-1">Paste any target Job Description to compare against your skills and uncover high-priority missing competencies.</p>
-                </div>
+                    <div id="analyzerResults" class="space-y-6 hidden">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm flex flex-col items-center justify-center text-center">
+                                <div class="text-xs font-bold text-elevora-muted uppercase tracking-wider mb-2">Overall ATS Score</div>
+                                <div class="text-6xl font-extrabold text-elevora-blue" id="atsScoreDisplay">84</div>
+                                <div class="text-sm font-bold text-elevora-navy mt-1">/100</div>
+                                <span class="mt-3 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800" id="atsTierDisplay">
+                                    Excellent (ATS Ready)
+                                </span>
+                            </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm space-y-4">
-                        <div class="flex justify-between items-center">
+                            <div class="md:col-span-2 bg-white p-6 rounded-xl border border-elevora-border shadow-sm space-y-4">
+                                <h3 class="text-base font-bold text-elevora-navy">Screening Category Breakdown</h3>
+                                <div>
+                                    <div class="flex justify-between text-xs font-bold mb-1"><span>Structure & Essential Sections</span><span id="cat_sections_score">25 / 25 pts</span></div>
+                                    <div class="w-full bg-slate-100 rounded-full h-2"><div class="bg-emerald-500 h-2 rounded-full" id="cat_sections_bar" style="width: 100%"></div></div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs font-bold mb-1"><span>Contact & Professional Links</span><span id="cat_contact_score">15 / 15 pts</span></div>
+                                    <div class="w-full bg-slate-100 rounded-full h-2"><div class="bg-elevora-blue h-2 rounded-full" id="cat_contact_bar" style="width: 100%"></div></div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs font-bold mb-1"><span>Technical Keywords & Taxonomy</span><span id="cat_skills_score">24 / 30 pts</span></div>
+                                    <div class="w-full bg-slate-100 rounded-full h-2"><div class="bg-elevora-blue h-2 rounded-full" id="cat_skills_bar" style="width: 80%"></div></div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs font-bold mb-1"><span>Action Verbs & Quantifiable Results</span><span id="cat_bullets_score">20 / 30 pts</span></div>
+                                    <div class="w-full bg-slate-100 rounded-full h-2"><div class="bg-amber-500 h-2 rounded-full" id="cat_bullets_bar" style="width: 66%"></div></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm">
+                                <h3 class="text-base font-bold text-elevora-navy mb-3">Detected Technical Competencies</h3>
+                                <div id="detectedSkillsPills" class="flex flex-wrap gap-2"></div>
+                            </div>
+                            <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm">
+                                <h3 class="text-base font-bold text-elevora-navy mb-3">Structural Headings Audit</h3>
+                                <div id="structuralAuditBox" class="text-xs text-elevora-slate space-y-2"></div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm">
+                            <h3 class="text-base font-bold text-elevora-navy mb-3">Actionable Improvement Checklist</h3>
+                            <div id="atsSuggestionsList" class="space-y-2.5 text-sm text-elevora-slate"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW: JOB MATCHING -->
+                <section id="view-job-match" class="view-panel hidden space-y-6">
+                    <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm">
+                        <h2 class="text-2xl font-extrabold text-elevora-navy">Job Intelligence & Skill Gap Analyzer</h2>
+                        <p class="text-xs text-elevora-muted mt-1">Paste any target Job Description to compare against your skills and uncover high-priority missing competencies.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm space-y-4">
                             <h3 class="text-base font-bold text-elevora-navy">1. Target Job Description</h3>
-                            <select id="jdPresetSelect" onchange="loadJdPreset()" class="text-xs bg-slate-50 border border-elevora-border rounded px-2 py-1">
-                                <option value="custom">Custom Job</option>
-                                <option value="backend">Junior Python / Backend Engineer</option>
-                                <option value="fullstack">Full-Stack React + Node Developer</option>
-                                <option value="data">Data Analyst / Junior ML Engineer</option>
-                            </select>
+                            <input type="text" id="jm_title" placeholder="Job Title" value="Junior Python Developer" class="w-full px-3 py-2 border border-elevora-border rounded-lg text-sm">
+                            <textarea id="jm_text" rows="8" class="w-full px-3 py-2 border border-elevora-border rounded-lg text-sm">We are looking for a Junior Python Developer with proficiency in Python, FastAPI or Flask, SQL, PostgreSQL, Git, and Docker. Experience with REST API design and automated unit testing is a plus.</textarea>
                         </div>
-                        <input type="text" id="jm_title" placeholder="Job Title (e.g. Junior Python Developer)" value="Junior Python Developer" class="w-full px-3 py-2 border border-elevora-border rounded-lg text-sm">
-                        <textarea id="jm_text" rows="8" placeholder="Paste job requirements and qualifications..." class="w-full px-3 py-2 border border-elevora-border rounded-lg text-sm">We are looking for a Junior Python Developer with proficiency in Python, FastAPI or Flask, SQL, PostgreSQL, Git, and Docker. Experience with REST API design and automated unit testing is a plus.</textarea>
+
+                        <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm space-y-4 flex flex-col justify-between">
+                            <div>
+                                <h3 class="text-base font-bold text-elevora-navy mb-3">2. Candidate Competencies</h3>
+                                <p class="text-xs text-elevora-muted mb-2">Specify your current skills (comma-separated):</p>
+                                <textarea id="jm_skills" rows="6" class="w-full px-3 py-2 border border-elevora-border rounded-lg text-sm">python, sql, git, html, css, react, problem solving</textarea>
+                            </div>
+                            <button onclick="runJobMatching()" class="w-full bg-elevora-blue hover:bg-elevora-blueDark text-white py-3 rounded-lg text-sm font-bold shadow transition flex items-center justify-center space-x-2">
+                                <i data-lucide="zap" class="w-4 h-4"></i>
+                                <span>Calculate Skill Gap Analysis</span>
+                            </button>
+                        </div>
                     </div>
 
-                    <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm space-y-4 flex flex-col justify-between">
-                        <div>
-                            <h3 class="text-base font-bold text-elevora-navy mb-3">2. Candidate Competencies</h3>
-                            <p class="text-xs text-elevora-muted mb-2">Specify your current skills (comma-separated):</p>
-                            <textarea id="jm_skills" rows="6" class="w-full px-3 py-2 border border-elevora-border rounded-lg text-sm">python, sql, git, html, css, react, problem solving</textarea>
+                    <div id="jobMatchResults" class="space-y-6 hidden">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm flex flex-col items-center justify-center text-center">
+                                <div class="text-xs font-bold text-elevora-muted uppercase tracking-wider mb-2">Job Match Percentage</div>
+                                <div class="text-6xl font-extrabold text-elevora-blue" id="matchPctDisplay">50%</div>
+                            </div>
+                            <div class="md:col-span-2 bg-white p-6 rounded-xl border border-elevora-border shadow-sm flex flex-col justify-center">
+                                <h3 class="text-base font-bold text-elevora-navy mb-2">Score Breakdown Formula</h3>
+                                <p class="text-xs text-elevora-muted leading-relaxed" id="matchExplanation"></p>
+                            </div>
                         </div>
-                        <button onclick="runJobMatching()" class="w-full bg-elevora-blue hover:bg-elevora-blueDark text-white py-3 rounded-lg text-sm font-bold shadow transition flex items-center justify-center space-x-2">
-                            <i data-lucide="zap" class="w-4 h-4"></i>
-                            <span>Calculate Skill Gap Analysis</span>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm">
+                                <h3 class="text-base font-bold text-emerald-700 mb-3 flex items-center space-x-2">
+                                    <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                                    <span>Matching Skills</span>
+                                </h3>
+                                <div id="matchingSkillsPills" class="flex flex-wrap gap-2"></div>
+                            </div>
+                            <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm">
+                                <h3 class="text-base font-bold text-amber-700 mb-3 flex items-center space-x-2">
+                                    <i data-lucide="alert-circle" class="w-5 h-5"></i>
+                                    <span>Missing Skills to Learn</span>
+                                </h3>
+                                <div id="missingSkillsPills" class="flex flex-wrap gap-2"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW: LEARNING ROADMAPS -->
+                <section id="view-roadmaps" class="view-panel hidden space-y-6">
+                    <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm flex flex-col md:flex-row justify-between items-center gap-4">
+                        <div>
+                            <h2 class="text-2xl font-extrabold text-elevora-navy">Personalized Learning Roadmaps</h2>
+                            <p class="text-xs text-elevora-muted mt-1">Structured 3-phase weekly curricula with free official documentation, video courses, and capstone project blueprints.</p>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <select id="roadmapSkillSelect" class="text-xs bg-slate-50 border border-elevora-border rounded-lg px-3 py-2 text-elevora-slate font-semibold">
+                                <option value="docker">Docker</option>
+                                <option value="postgresql">PostgreSQL</option>
+                                <option value="fastapi">FastAPI</option>
+                                <option value="react">React</option>
+                                <option value="machine learning">Machine Learning</option>
+                            </select>
+                            <button onclick="createNewRoadmap()" class="bg-elevora-blue hover:bg-elevora-blueDark text-white px-4 py-2 rounded-lg text-xs font-bold shadow transition">
+                                Generate Plan
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="roadmapsContainer" class="space-y-6"></div>
+                </section>
+
+                <!-- VIEW: MOCK INTERVIEW PREP -->
+                <section id="view-interview" class="view-panel hidden space-y-6">
+                    <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm">
+                        <h2 class="text-2xl font-extrabold text-elevora-navy">Mock Interview Preparation Room</h2>
+                        <p class="text-xs text-elevora-muted mt-1">Practice authentic technical & behavioral interview questions with instant STAR evaluation and expert model answers.</p>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm space-y-5">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-elevora-navy uppercase mb-1">Target Role</label>
+                                <select id="interviewRoleSelect" onchange="loadInterviewQuestions()" class="w-full text-sm bg-slate-50 border border-elevora-border rounded-lg p-2.5">
+                                    <option value="Software Engineer (Python/General)">Software Engineer (Python/General)</option>
+                                    <option value="Full Stack Web Developer">Full Stack Web Developer</option>
+                                    <option value="Data Scientist & AI Engineer">Data Scientist & AI Engineer</option>
+                                    <option value="HR & Behavioral (Campus & Freshers)">HR & Behavioral (Campus & Freshers)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-elevora-navy uppercase mb-1">Question Prompt</label>
+                                <select id="interviewQuestionSelect" onchange="updateInterviewPrompt()" class="w-full text-sm bg-slate-50 border border-elevora-border rounded-lg p-2.5"></select>
+                            </div>
+                        </div>
+
+                        <div class="bg-elevora-sky/50 border-l-4 border-elevora-blue p-5 rounded-r-xl">
+                            <span class="text-xs font-bold text-elevora-blue uppercase tracking-wider block mb-1">Interview Prompt</span>
+                            <h3 class="text-lg font-extrabold text-elevora-navy" id="interviewQuestionText">Loading question...</h3>
+                        </div>
+
+                        <textarea id="interviewAnswerInput" rows="5" placeholder="Structure your response. For behavioral questions, follow the STAR method (Situation, Task, Action, Result)..." class="w-full px-4 py-3 border border-elevora-border rounded-xl text-sm focus:ring-2 focus:ring-elevora-blue"></textarea>
+
+                        <button onclick="submitInterviewAnswer()" class="bg-elevora-blue hover:bg-elevora-blueDark text-white px-6 py-2.5 rounded-lg text-sm font-bold shadow transition flex items-center space-x-2">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                            <span>Submit Response for STAR Evaluation</span>
                         </button>
                     </div>
-                </div>
 
-                <!-- Job Match Results -->
-                <div id="jobMatchResults" class="space-y-6 hidden">
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm flex flex-col items-center justify-center text-center">
-                            <div class="text-xs font-bold text-elevora-muted uppercase tracking-wider mb-2">Job Match Percentage</div>
-                            <div class="text-6xl font-extrabold text-elevora-blue" id="matchPctDisplay">50%</div>
-                            <span class="mt-3 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800" id="matchTierDisplay">
-                                Moderate Alignment
-                            </span>
+                    <div id="interviewResultsBox" class="space-y-6 hidden">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm flex flex-col items-center justify-center text-center">
+                                <div class="text-xs font-bold text-elevora-muted uppercase tracking-wider mb-2">Readiness Score</div>
+                                <div class="text-6xl font-extrabold text-elevora-blue" id="intScoreVal">85</div>
+                                <span class="mt-3 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800" id="intTierVal">Strong Answer</span>
+                            </div>
+                            <div class="md:col-span-2 bg-white p-6 rounded-xl border border-elevora-border shadow-sm flex flex-col justify-center">
+                                <h3 class="text-base font-bold text-elevora-navy mb-2">Evaluation Feedback</h3>
+                                <p class="text-sm text-elevora-slate leading-relaxed" id="intFeedbackText"></p>
+                            </div>
                         </div>
+                        <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm">
+                            <h3 class="text-base font-bold text-elevora-navy mb-2">Benchmark Expert Answer</h3>
+                            <div class="p-4 bg-slate-50 border border-slate-200 rounded-lg text-xs text-elevora-slate leading-relaxed" id="intModelAnswer"></div>
+                        </div>
+                    </div>
+                </section>
 
-                        <div class="md:col-span-2 bg-white p-6 rounded-xl border border-elevora-border shadow-sm flex flex-col justify-center">
-                            <h3 class="text-base font-bold text-elevora-navy mb-2">Score Breakdown Formula</h3>
-                            <p class="text-xs text-elevora-muted leading-relaxed" id="matchExplanation">
-                                Match Score is weighted 70% on Mandatory Core Skills and 30% on Preferred Tools.
-                            </p>
-                        </div>
+                <!-- VIEW: PROFILE & RESUMES -->
+                <section id="view-profile" class="view-panel hidden space-y-6">
+                    <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm">
+                        <h2 class="text-2xl font-extrabold text-elevora-navy">Candidate Profile & Target Goals</h2>
+                        <p class="text-xs text-elevora-muted mt-1">Manage your career aspiration, primary technical stack, and resume library.</p>
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm">
-                            <h3 class="text-base font-bold text-emerald-700 mb-3 flex items-center space-x-2">
-                                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
-                                <span>Matching Skills (You Possess)</span>
-                            </h3>
-                            <div id="matchingSkillsPills" class="flex flex-wrap gap-2"></div>
+                        <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm space-y-4">
+                            <h3 class="text-base font-bold text-elevora-navy">Profile Details</h3>
+                            <div>
+                                <label class="block text-xs font-bold text-elevora-muted mb-1">Full Name</label>
+                                <input type="text" id="prof_name" class="w-full px-3 py-2 border border-elevora-border rounded-lg text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-elevora-muted mb-1">Phone Number</label>
+                                <input type="text" id="prof_phone" class="w-full px-3 py-2 border border-elevora-border rounded-lg text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-elevora-muted mb-1">Target Role</label>
+                                <select id="prof_target" class="w-full px-3 py-2 border border-elevora-border rounded-lg text-sm">
+                                    <option value="Software Engineer">Software Engineer</option>
+                                    <option value="Full Stack Developer">Full Stack Developer</option>
+                                    <option value="Data Scientist / AI Engineer">Data Scientist / AI Engineer</option>
+                                    <option value="DevOps / Cloud Engineer">DevOps / Cloud Engineer</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-elevora-muted mb-1">Primary Skills</label>
+                                <input type="text" id="prof_skills" class="w-full px-3 py-2 border border-elevora-border rounded-lg text-sm">
+                            </div>
+                            <button onclick="saveProfile()" class="bg-elevora-blue hover:bg-elevora-blueDark text-white px-5 py-2 rounded-lg text-sm font-bold shadow transition">
+                                Save Changes
+                            </button>
                         </div>
 
                         <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm">
-                            <h3 class="text-base font-bold text-amber-700 mb-3 flex items-center space-x-2">
-                                <i data-lucide="alert-circle" class="w-5 h-5"></i>
-                                <span>Missing Skills (To Acquire)</span>
-                            </h3>
-                            <div id="missingSkillsPills" class="flex flex-wrap gap-2"></div>
+                            <h3 class="text-base font-bold text-elevora-navy mb-4">Saved Resume Library</h3>
+                            <div id="profileResumesList" class="space-y-3"></div>
                         </div>
                     </div>
-                </div>
-            </section>
+                </section>
 
-            <!-- VIEW: LEARNING ROADMAPS -->
-            <section id="view-roadmaps" class="view-panel hidden space-y-6">
-                <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm flex flex-col md:flex-row justify-between items-center gap-4">
-                    <div>
-                        <h2 class="text-2xl font-extrabold text-elevora-navy">Personalized Learning Roadmaps</h2>
-                        <p class="text-xs text-elevora-muted mt-1">Structured 3-phase weekly curricula with free official documentation, video courses, and capstone project blueprints.</p>
-                    </div>
-                    <div class="flex items-center space-x-3">
-                        <select id="roadmapSkillSelect" class="text-xs bg-slate-50 border border-elevora-border rounded-lg px-3 py-2 text-elevora-slate font-semibold">
-                            <option value="docker">Docker</option>
-                            <option value="postgresql">PostgreSQL</option>
-                            <option value="fastapi">FastAPI</option>
-                            <option value="react">React</option>
-                            <option value="machine learning">Machine Learning</option>
-                        </select>
-                        <button onclick="createNewRoadmap()" class="bg-elevora-blue hover:bg-elevora-blueDark text-white px-4 py-2 rounded-lg text-xs font-bold shadow transition">
-                            Generate Plan
-                        </button>
-                    </div>
-                </div>
-
-                <div id="roadmapsContainer" class="space-y-6">
-                    <div class="text-sm text-elevora-muted">Loading your learning roadmaps...</div>
-                </div>
-            </section>
-
-            <!-- VIEW: MOCK INTERVIEW PREP -->
-            <section id="view-interview" class="view-panel hidden space-y-6">
-                <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm">
-                    <h2 class="text-2xl font-extrabold text-elevora-navy">Mock Interview Preparation Room</h2>
-                    <p class="text-xs text-elevora-muted mt-1">Practice authentic technical & behavioral interview questions with instant STAR evaluation and expert model answers.</p>
-                </div>
-
-                <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm space-y-5">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold text-elevora-navy uppercase mb-1">Target Role</label>
-                            <select id="interviewRoleSelect" onchange="loadInterviewQuestions()" class="w-full text-sm bg-slate-50 border border-elevora-border rounded-lg p-2.5">
-                                <option value="Software Engineer (Python/General)">Software Engineer (Python/General)</option>
-                                <option value="Full Stack Web Developer">Full Stack Web Developer</option>
-                                <option value="Data Scientist & AI Engineer">Data Scientist & AI Engineer</option>
-                                <option value="HR & Behavioral (Campus & Freshers)">HR & Behavioral (Campus & Freshers)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-elevora-navy uppercase mb-1">Question Prompt</label>
-                            <select id="interviewQuestionSelect" onchange="updateInterviewPrompt()" class="w-full text-sm bg-slate-50 border border-elevora-border rounded-lg p-2.5"></select>
-                        </div>
-                    </div>
-
-                    <!-- Question Callout -->
-                    <div class="bg-elevora-sky/50 border-l-4 border-elevora-blue p-5 rounded-r-xl">
-                        <span class="text-xs font-bold text-elevora-blue uppercase tracking-wider block mb-1">Interview Prompt</span>
-                        <h3 class="text-lg font-extrabold text-elevora-navy" id="interviewQuestionText">Loading question...</h3>
-                    </div>
-
-                    <!-- User Answer Box -->
-                    <div>
-                        <label class="block text-xs font-bold text-elevora-navy uppercase mb-1">Your Verbal Response (Type as you would speak):</label>
-                        <textarea id="interviewAnswerInput" rows="5" placeholder="Structure your response. For behavioral questions, follow the STAR method (Situation, Task, Action, Result). For technical questions, mention core mechanisms, trade-offs, and examples..." class="w-full px-4 py-3 border border-elevora-border rounded-xl text-sm focus:ring-2 focus:ring-elevora-blue"></textarea>
-                    </div>
-
-                    <button onclick="submitInterviewAnswer()" class="bg-elevora-blue hover:bg-elevora-blueDark text-white px-6 py-2.5 rounded-lg text-sm font-bold shadow transition flex items-center space-x-2">
-                        <i data-lucide="send" class="w-4 h-4"></i>
-                        <span>Submit Response for STAR Evaluation</span>
-                    </button>
-                </div>
-
-                <!-- Interview Evaluation Results -->
-                <div id="interviewResultsBox" class="space-y-6 hidden">
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm flex flex-col items-center justify-center text-center">
-                            <div class="text-xs font-bold text-elevora-muted uppercase tracking-wider mb-2">Readiness Score</div>
-                            <div class="text-6xl font-extrabold text-elevora-blue" id="intScoreVal">85</div>
-                            <div class="text-sm font-bold text-elevora-navy mt-1">/100</div>
-                            <span class="mt-3 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800" id="intTierVal">Strong Answer</span>
-                        </div>
-
-                        <div class="md:col-span-2 bg-white p-6 rounded-xl border border-elevora-border shadow-sm flex flex-col justify-center">
-                            <h3 class="text-base font-bold text-elevora-navy mb-2">Evaluation Feedback</h3>
-                            <p class="text-sm text-elevora-slate leading-relaxed" id="intFeedbackText">Great articulation with structured technical depth!</p>
-                        </div>
-                    </div>
-
-                    <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm">
-                        <h3 class="text-base font-bold text-elevora-navy mb-2">Benchmark Expert Answer</h3>
-                        <div class="p-4 bg-slate-50 border border-slate-200 rounded-lg text-xs text-elevora-slate leading-relaxed" id="intModelAnswer"></div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- VIEW: PROFILE & RESUMES -->
-            <section id="view-profile" class="view-panel hidden space-y-6">
-                <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm">
-                    <h2 class="text-2xl font-extrabold text-elevora-navy">Candidate Profile & Target Goals</h2>
-                    <p class="text-xs text-elevora-muted mt-1">Manage your career aspiration, primary technical stack, and resume library.</p>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <!-- Profile Form -->
-                    <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm space-y-4">
-                        <h3 class="text-base font-bold text-elevora-navy">Profile Details</h3>
-                        <div>
-                            <label class="block text-xs font-bold text-elevora-muted mb-1">Full Name</label>
-                            <input type="text" id="prof_name" class="w-full px-3 py-2 border border-elevora-border rounded-lg text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-elevora-muted mb-1">Phone Number</label>
-                            <input type="text" id="prof_phone" class="w-full px-3 py-2 border border-elevora-border rounded-lg text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-elevora-muted mb-1">Target Engineering Role</label>
-                            <select id="prof_target" class="w-full px-3 py-2 border border-elevora-border rounded-lg text-sm">
-                                <option value="Software Engineer">Software Engineer</option>
-                                <option value="Full Stack Developer">Full Stack Developer</option>
-                                <option value="Data Scientist / AI Engineer">Data Scientist / AI Engineer</option>
-                                <option value="DevOps / Cloud Engineer">DevOps / Cloud Engineer</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-elevora-muted mb-1">Primary Skills (comma-separated)</label>
-                            <input type="text" id="prof_skills" class="w-full px-3 py-2 border border-elevora-border rounded-lg text-sm">
-                        </div>
-                        <button onclick="saveProfile()" class="bg-elevora-blue hover:bg-elevora-blueDark text-white px-5 py-2 rounded-lg text-sm font-bold shadow transition">
-                            Save Changes
-                        </button>
-                    </div>
-
-                    <!-- Saved Resumes Library -->
-                    <div class="bg-white p-6 rounded-xl border border-elevora-border shadow-sm">
-                        <h3 class="text-base font-bold text-elevora-navy mb-4">Saved Resume Library</h3>
-                        <div id="profileResumesList" class="space-y-3">
-                            <div class="text-sm text-elevora-muted">Loading your resumes...</div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-        </main>
+            </main>
+        </div>
     </div>
 
     <!-- LaTeX Code Modal -->
@@ -869,19 +1014,140 @@ Collaborated in bi-weekly Agile sprints and participated in rigorous peer code r
 
     <!-- Application Script -->
     <script>
-        // State
-        let currentUserId = 1;
+        let currentUserId = localStorage.getItem('elevora_token') || null;
+        let authMode = 'login'; // 'login' or 'register'
         let interviewQuestionsBank = [];
         let readinessChartInstance = null;
 
-        // On Load
         document.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();
-            loadDashboard();
-            initReadinessChart();
-            loadProfileData();
-            loadInterviewQuestions();
+            
+            // Check session
+            if (currentUserId) {
+                showApp();
+            } else {
+                showLanding();
+            }
         });
+
+        // Flow Management
+        function showLanding() {
+            document.getElementById('page-landing').classList.remove('hidden');
+            document.getElementById('page-auth').classList.add('hidden');
+            document.getElementById('page-app').classList.add('hidden');
+            window.scrollTo(0, 0);
+            lucide.createIcons();
+        }
+
+        function showAuth(mode = 'login') {
+            document.getElementById('page-landing').classList.add('hidden');
+            document.getElementById('page-auth').classList.remove('hidden');
+            document.getElementById('page-app').classList.add('hidden');
+            setAuthMode(mode);
+            lucide.createIcons();
+        }
+
+        function showApp() {
+            document.getElementById('page-landing').classList.add('hidden');
+            document.getElementById('page-auth').classList.add('hidden');
+            document.getElementById('page-app').classList.remove('hidden');
+            navigateTo('dashboard');
+            lucide.createIcons();
+        }
+
+        function setAuthMode(mode) {
+            authMode = mode;
+            document.getElementById('authErrorBox').classList.add('hidden');
+
+            const tabLogin = document.getElementById('authTabLogin');
+            const tabReg = document.getElementById('authTabRegister');
+            const userField = document.getElementById('regUsernameField');
+            const confirmField = document.getElementById('regConfirmField');
+            const submitBtn = document.getElementById('authSubmitBtn');
+            const idLabel = document.getElementById('authIdentifierLabel');
+            const title = document.getElementById('authTitle');
+
+            if (mode === 'login') {
+                tabLogin.className = "flex-1 py-2 rounded-lg bg-white text-elevora-navy shadow-sm transition";
+                tabReg.className = "flex-1 py-2 rounded-lg text-elevora-muted hover:text-elevora-navy transition";
+                userField.classList.add('hidden');
+                confirmField.classList.add('hidden');
+                submitBtn.innerText = "Sign In";
+                idLabel.innerText = "Email or Username";
+                title.innerText = "Sign In to ELEVORA";
+            } else {
+                tabReg.className = "flex-1 py-2 rounded-lg bg-white text-elevora-navy shadow-sm transition";
+                tabLogin.className = "flex-1 py-2 rounded-lg text-elevora-muted hover:text-elevora-navy transition";
+                userField.classList.remove('hidden');
+                confirmField.classList.remove('hidden');
+                submitBtn.innerText = "Create Free Account";
+                idLabel.innerText = "Email Address";
+                title.innerText = "Create Account on ELEVORA";
+            }
+        }
+
+        async function handleAuthSubmit(e) {
+            e.preventDefault();
+            const errBox = document.getElementById('authErrorBox');
+            errBox.classList.add('hidden');
+
+            const identifier = document.getElementById('authIdentifier').value;
+            const password = document.getElementById('authPassword').value;
+
+            try {
+                if (authMode === 'login') {
+                    const res = await fetch('/api/auth/login', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ identifier, password })
+                    });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.detail || "Authentication failed");
+
+                    currentUserId = data.token;
+                    localStorage.setItem('elevora_token', currentUserId);
+                    localStorage.setItem('elevora_user', JSON.stringify(data.user));
+                    showApp();
+
+                } else {
+                    const username = document.getElementById('authUsername').value;
+                    const confirm = document.getElementById('authConfirmPassword').value;
+
+                    if (password !== confirm) {
+                        throw new Error("Passwords do not match.");
+                    }
+
+                    const res = await fetch('/api/auth/register', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username, email: identifier, password })
+                    });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.detail || "Registration failed");
+
+                    currentUserId = data.token;
+                    localStorage.setItem('elevora_token', currentUserId);
+                    localStorage.setItem('elevora_user', JSON.stringify(data.user));
+                    showApp();
+                }
+            } catch (err) {
+                errBox.innerText = err.message;
+                errBox.classList.remove('hidden');
+            }
+        }
+
+        function instantDemoLogin() {
+            currentUserId = 1;
+            localStorage.setItem('elevora_token', '1');
+            showApp();
+        }
+
+        function signOut() {
+            currentUserId = null;
+            localStorage.removeItem('elevora_token');
+            localStorage.removeItem('elevora_user');
+            showLanding();
+        }
 
         // Navigation Controller
         function navigateTo(viewId) {
@@ -898,7 +1164,7 @@ Collaborated in bi-weekly Agile sprints and participated in rigorous peer code r
                 'dashboard': 'Dashboard',
                 'builder': 'Smart Resume Builder',
                 'analyzer': 'AI Resume Analyzer',
-                'job-match': 'Job Intelligence & Skill Gap',
+                'job-match': 'Job Matching & Gaps',
                 'roadmaps': 'Learning Roadmaps',
                 'interview': 'Mock Interview Room',
                 'profile': 'My Profile & Resumes'
@@ -932,7 +1198,6 @@ Collaborated in bi-weekly Agile sprints and participated in rigorous peer code r
 
                 document.getElementById('statRoadmaps').innerText = `${data.completed_roadmaps}/${data.total_roadmaps}`;
 
-                // Update readiness index
                 document.getElementById('readinessScoreVal').innerText = data.readiness_index;
                 updateReadinessChart(data.readiness_index);
 
@@ -974,8 +1239,9 @@ Collaborated in bi-weekly Agile sprints and participated in rigorous peer code r
         }
 
         function initReadinessChart() {
-            const ctx = document.getElementById('readinessChart').getContext('2d');
-            readinessChartInstance = new Chart(ctx, {
+            const ctx = document.getElementById('readinessChart');
+            if (!ctx) return;
+            readinessChartInstance = new Chart(ctx.getContext('2d'), {
                 type: 'doughnut',
                 data: {
                     datasets: [{
@@ -998,6 +1264,8 @@ Collaborated in bi-weekly Agile sprints and participated in rigorous peer code r
                 readinessChartInstance.data.datasets[0].data = [score, 100 - score];
                 readinessChartInstance.data.datasets[0].backgroundColor = [score >= 75 ? '#10B981' : (score >= 50 ? '#356AE6' : '#F59E0B'), '#E2E8F0'];
                 readinessChartInstance.update();
+            } else {
+                initReadinessChart();
             }
         }
 
@@ -1385,7 +1653,6 @@ Collaborated in bi-weekly Agile sprints and participated in rigorous peer code r
                 document.getElementById('prof_target').value = p.target_role || 'Software Engineer';
                 document.getElementById('prof_skills').value = p.skills || 'Python, SQL, React, Git';
 
-                // Load resumes list
                 const resResumes = await fetch('/api/resumes', { headers: { 'Authorization': `Bearer ${currentUserId}` } });
                 const resumes = await resResumes.json();
                 const rBox = document.getElementById('profileResumesList');
@@ -1443,15 +1710,6 @@ Collaborated in bi-weekly Agile sprints and participated in rigorous peer code r
                 loadDashboard();
             } catch (err) {
                 alert("Delete error: " + err);
-            }
-        }
-
-        function switchUserModal() {
-            const name = prompt("Enter your Name or Username to switch profile:", "Aditya Verma");
-            if (name) {
-                document.getElementById('userNameNav').innerText = name;
-                document.getElementById('userAvatar').innerText = name[0].toUpperCase();
-                document.getElementById('heroGreeting').innerText = `Welcome back, ${name} 👋`;
             }
         }
     </script>
