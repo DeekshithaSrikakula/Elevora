@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, FileText, FileSearch, Crosshair, Map, User, Sparkles, Globe } from 'lucide-react';
+import { LayoutDashboard, FileText, FileSearch, Crosshair, Map, User, Sparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export default function Sidebar() {
@@ -13,7 +13,6 @@ export default function Sidebar() {
     { name: 'Job Matching & Gaps', path: '/job-match', icon: Crosshair },
     { name: 'Learning Roadmaps', path: '/roadmaps', icon: Map },
     { name: 'My Profile', path: '/profile', icon: User },
-    { name: 'Platform Landing', path: '/', icon: Globe },
   ];
 
   return (

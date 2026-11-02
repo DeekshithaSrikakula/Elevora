@@ -174,6 +174,18 @@ def create_user(username, email, password_hash, salt):
     conn.close()
     return user_id
 
+def update_user_password(identifier, password_hash, salt):
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        "UPDATE users SET password_hash = ?, salt = ? WHERE LOWER(username) = LOWER(?) OR LOWER(email) = LOWER(?)",
+        (password_hash, salt, identifier, identifier)
+    )
+    affected = cursor.rowcount
+    conn.commit()
+    conn.close()
+    return affected > 0
+
 def get_profile(user_id):
     conn = get_connection()
     cursor = conn.cursor()

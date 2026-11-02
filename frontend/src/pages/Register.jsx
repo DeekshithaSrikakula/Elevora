@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Sparkles, ArrowRight, AlertCircle, ShieldCheck } from 'lucide-react';
+import { Sparkles, ArrowRight, AlertCircle, ShieldCheck, ArrowLeft } from 'lucide-react';
 
 export default function Register() {
   const [username, setUsername] = useState('');
@@ -25,6 +25,19 @@ export default function Register() {
   return (
     <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-4 bg-slate-50">
       <div className="w-full max-w-md bg-white rounded-2xl border border-elevora-border shadow-xl p-8 space-y-6">
+        {/* Back to Home Link */}
+        <div className="flex items-center justify-between">
+          <Link
+            to="/"
+            className="text-xs font-semibold text-slate-500 hover:text-elevora-blue inline-flex items-center space-x-1 transition"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to Home</span>
+          </Link>
+          <span className="text-[11px] font-bold text-elevora-blue bg-elevora-sky px-2 py-0.5 rounded-full">
+            ELEVORA SaaS
+          </span>
+        </div>
         <div className="text-center space-y-2">
           <div className="w-12 h-12 rounded-xl bg-elevora-sky text-elevora-blue flex items-center justify-center mx-auto mb-3">
             <Sparkles className="w-6 h-6" />

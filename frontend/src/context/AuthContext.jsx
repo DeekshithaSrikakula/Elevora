@@ -89,6 +89,7 @@ export const AuthProvider = ({ children }) => {
     setToken(null);
     localStorage.removeItem('elevora_token');
     localStorage.removeItem('elevora_user');
+    window.location.replace('/');
   };
 
   return (

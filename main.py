@@ -36,7 +36,7 @@ from core.database import (
     get_user_roadmaps,
     update_roadmap_milestone
 )
-from core.auth import register_user, authenticate_user
+from core.auth import register_user, authenticate_user, reset_user_password
 from core.skills_data import SKILLS_TAXONOMY
 from core.resume_parser import parse_resume_file, parse_resume_bytes
 from core.ats_analyzer import analyze_resume_ats
@@ -99,6 +99,10 @@ class LoginRequest(BaseModel):
     identifier: str
     password: str
 
+class ResetPasswordRequest(BaseModel):
+    identifier: str
+    new_password: str
+
 class ProfileUpdateRequest(BaseModel):
     full_name: str
     phone: str
@@ -151,6 +155,13 @@ def api_login(req: LoginRequest):
     if not success:
         raise HTTPException(status_code=401, detail=msg)
     return {"success": True, "message": msg, "user": user_data, "token": str(user_data["id"])}
+
+@app.post("/api/auth/reset-password")
+def api_reset_password(req: ResetPasswordRequest):
+    success, msg = reset_user_password(req.identifier, req.new_password)
+    if not success:
+        raise HTTPException(status_code=400, detail=msg)
+    return {"success": True, "message": msg}
 
 @app.get("/api/auth/me")
 def api_me(user_id: int = Depends(get_current_user_id)):

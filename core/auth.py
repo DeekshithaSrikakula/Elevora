@@ -10,7 +10,8 @@ import secrets
 from core.database import (
     get_user_by_username_or_email,
     create_user,
-    get_profile
+    get_profile,
+    update_user_password
 )
 
 def generate_salt():
@@ -86,3 +87,30 @@ def authenticate_user(identifier: str, password: str):
         return True, "Login successful!", user_info
     else:
         return False, "Incorrect password. Please try again.", None
+
+def reset_user_password(identifier: str, new_password: str):
+    """
+    Resets the password for a user identified by username or email.
+    Returns: (success: bool, message: str)
+    """
+    identifier = identifier.strip()
+    new_password = new_password.strip()
+
+    if not identifier:
+        return False, "Please enter your username or registered email."
+
+    if not new_password or len(new_password) < 6:
+        return False, "New password must be at least 6 characters."
+
+    user = get_user_by_username_or_email(identifier)
+    if not user:
+        return False, "No account found with that username or email."
+
+    salt = generate_salt()
+    pwd_hash = hash_password(new_password, salt)
+
+    success = update_user_password(identifier, pwd_hash, salt)
+    if success:
+        return True, "Password has been reset successfully! You can now log in."
+    else:
+        return False, "Failed to update password. Please try again."
