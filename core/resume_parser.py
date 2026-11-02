@@ -38,9 +38,11 @@ SECTION_PATTERNS = {
         r"academics", r"academic\s*history", r"educational\s*qualifications", r"degrees?", r"colleges?"
     ],
     "experience": [
-        r"experience", r"work\s*experience", r"employment\s*history", r"internships?",
-        r"professional\s*experience", r"work\s*history", r"practical\s*experience", r"industry\s*experience",
-        r"career\s*history", r"training", r"work\s*summary"
+        r"experience", r"experiences", r"work\s*experience", r"employment\s*history", r"internships?",
+        r"intern\b", r"professional\s*experience", r"work\s*history", r"practical\s*experience",
+        r"industry\s*experience", r"career\s*history", r"training", r"industrial\s*training",
+        r"summer\s*training", r"vocational\s*training", r"work\s*summary", r"positions?\s*of\s*responsibility",
+        r"leadership", r"volunteering", r"extracurricular", r"activities", r"work\s*exp", r"work\s*ex\b"
     ],
     "skills": [
         r"skills?", r"technical\s*skills?", r"technologies", r"core\s*competencies",
@@ -197,11 +199,17 @@ def detect_sections(text: str) -> Dict[str, bool]:
     """Checks for the presence of essential resume sections."""
     sections_found = {}
     lower_text = text.lower()
+    
+    # Handle widely-spaced headers like "E X P E R I E N C E" or "S K I L L S"
+    collapsed = re.sub(r'(\b[a-zA-Z])\s+([a-zA-Z]\b)', r'\1\2', lower_text)
+    collapsed = re.sub(r'(\b[a-zA-Z]{2,})\s+([a-zA-Z]\b)', r'\1\2', collapsed)
+    clean_punc = re.sub(r'[:|\-–—_•*#~]+', ' ', lower_text)
+    combined = lower_text + " " + collapsed + " " + clean_punc
 
     for section_name, patterns in SECTION_PATTERNS.items():
         found = False
         for pat in patterns:
-            if re.search(rf"\b{pat}\b", lower_text):
+            if re.search(rf"\b{pat}\b", combined) or re.search(rf"{pat}", clean_punc):
                 found = True
                 break
         sections_found[section_name] = found

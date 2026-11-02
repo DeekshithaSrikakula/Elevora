@@ -56,7 +56,12 @@ def analyze_resume_ats(parsed_resume: Dict[str, Any]) -> Dict[str, Any]:
     ]
 
     for key, weight, label in essential_sections:
-        if sections.get(key, False):
+        is_present = sections.get(key, False)
+        # For freshers & students: technical projects fulfill the practical experience requirement
+        if key == "experience" and not is_present and sections.get("projects", False):
+            is_present = True
+            section_score += weight
+        elif is_present:
             section_score += weight
         else:
             missing_sections.append(label)
