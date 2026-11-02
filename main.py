@@ -62,10 +62,16 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Static files directory
+# Static and React Dist directories
+FRONTEND_DIST = os.path.join(os.path.dirname(__file__), "frontend", "dist")
+FRONTEND_ASSETS = os.path.join(FRONTEND_DIST, "assets")
+
+if os.path.exists(FRONTEND_ASSETS):
+    app.mount("/assets", StaticFiles(directory=FRONTEND_ASSETS), name="assets")
+
 STATIC_DIR = os.path.join(os.path.dirname(__file__), "static")
-os.makedirs(STATIC_DIR, exist_ok=True)
-app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+if os.path.exists(STATIC_DIR):
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 # ----------------- Auth Dependency -----------------
 
@@ -122,9 +128,12 @@ class MilestoneUpdateRequest(BaseModel):
 
 @app.get("/")
 def serve_index():
-    index_path = os.path.join(STATIC_DIR, "index.html")
-    if os.path.exists(index_path):
-        return FileResponse(index_path)
+    dist_index = os.path.join(FRONTEND_DIST, "index.html")
+    if os.path.exists(dist_index):
+        return FileResponse(dist_index)
+    static_index = os.path.join(STATIC_DIR, "index.html")
+    if os.path.exists(static_index):
+        return FileResponse(static_index)
     return {"message": "ELEVORA API is running. Visit /docs for Swagger API documentation."}
 
 # ----------------- Authentication Routes -----------------
@@ -366,6 +375,20 @@ def api_update_milestones(roadmap_id: int, req: MilestoneUpdateRequest, user_id:
 @app.get("/api/skills/taxonomy")
 def api_get_skills_taxonomy():
     return SKILLS_TAXONOMY
+
+# ----------------- React SPA Fallback Route -----------------
+
+@app.get("/{full_path:path}")
+def serve_spa_fallback(full_path: str):
+    if full_path.startswith("api") or full_path.startswith("docs") or full_path.startswith("openapi.json"):
+        raise HTTPException(status_code=404, detail="Not Found")
+    dist_index = os.path.join(FRONTEND_DIST, "index.html")
+    if os.path.exists(dist_index):
+        return FileResponse(dist_index)
+    static_index = os.path.join(STATIC_DIR, "index.html")
+    if os.path.exists(static_index):
+        return FileResponse(static_index)
+    raise HTTPException(status_code=404, detail="Not Found")
 
 # ----------------- Main Launcher -----------------
 

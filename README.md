@@ -50,8 +50,8 @@
 
 ## 🛠️ 3. Technology Stack
 
-* **Backend:** FastAPI (Python 3.11+), Pydantic, Uvicorn
-* **Frontend:** Modern Single-Page SaaS Application (HTML5, Tailwind CSS, Chart.js, Lucide Icons, Vanilla JS)
+* **Frontend:** **React 19**, **Vite**, **React Router DOM 7**, **Lucide-React**, **Tailwind CSS**
+* **Backend:** **FastAPI (Python 3.11+)**, Pydantic, Uvicorn
 * **API Documentation:** Interactive Swagger UI at `http://localhost:8000/docs`
 * **Database:** SQLite (`data/elevora.db`) with relational integrity
 * **Document Processing:** `reportlab`, `pdfplumber`, `PyPDF2`, `python-docx`
@@ -71,10 +71,33 @@ ELEVORA/
 ├── .gitignore                  # Git ignore rules
 ├── README.md                   # Complete documentation
 │
-├── static/                     # Modern Single-Page SaaS Frontend
-│   └── index.html              # Full UI (Tailwind, Chart.js, Lucide Icons)
+├── frontend/                   # Modern React 19 + Vite Frontend (TransitIQ Architecture)
+│   ├── package.json            # React, Vite, Lucide-React, Router dependencies
+│   ├── vite.config.js          # Vite config with API reverse proxy
+│   ├── index.html              # HTML5 entry with Plus Jakarta Sans & Outfit fonts
+│   ├── dist/                   # Production build (auto-served by FastAPI)
+│   └── src/
+│       ├── main.jsx            # React root mount
+│       ├── App.jsx             # Router and page shell configuration
+│       ├── index.css           # Brand typography and scrollbars
+│       ├── context/
+│       │   └── AuthContext.jsx # React Context for user sessions & demo login
+│       ├── components/
+│       │   ├── Navbar.jsx      # Top responsive navigation
+│       │   ├── Sidebar.jsx     # App sidebar navigation with active indicator
+│       │   └── ProtectedRoute.jsx # Route guard for candidate pages
+│       └── pages/
+│           ├── Landing.jsx     # High-converting SaaS landing page
+│           ├── Login.jsx       # Sign in with 1-click Demo Candidate button
+│           ├── Register.jsx    # Student registration
+│           ├── Dashboard.jsx   # Placement readiness hub & metrics
+│           ├── ResumeBuilder.jsx # Form editor + live preview + ReportLab PDF export
+│           ├── ResumeAnalyzer.jsx # Drag-and-drop ATS scorecard & recommendations
+│           ├── JobMatching.jsx # Job requirement extraction & skill gap breakdown
+│           ├── LearningRoadmaps.jsx # 3-Phase curricula with milestone checkboxes
+│           └── Profile.jsx     # Candidate target role and skills settings
 │
-├── core/                       # Backend Logic & Engines
+├── core/                       # Backend Logic & AI Engines
 │   ├── auth.py                 # PBKDF2-HMAC salted password security
 │   ├── database.py             # SQLite models and persistence
 │   ├── skills_data.py          # Domain skills taxonomy & free resources
@@ -93,18 +116,31 @@ ELEVORA/
 
 ## ⚡ 5. Setup & Running
 
-### Step 1: Install Dependencies
+### Option A: Single Command Run (Runs Both React Frontend & FastAPI)
 ```bash
 cd E:\ELEVORA
-pip install -r requirements.txt
-```
-
-### Step 2: Start ELEVORA
-```bash
 python main.py
 ```
-*(Or `uvicorn main:app --reload --port 8000`)*
+Open **[http://localhost:8000](http://localhost:8000)** in your browser!
 
-Open your browser at:
-* 🌐 **Web Application:** **`http://localhost:8000`**
+---
+
+### Option B: Vite Hot-Reloading Development Mode
+If you are developing React components and want instant 50ms hot-reloading:
+
+**Terminal 1 (Backend):**
+```bash
+cd E:\ELEVORA
+python main.py
+```
+
+**Terminal 2 (Frontend):**
+```bash
+cd E:\ELEVORA\frontend
+npm run dev
+```
+Open **[http://localhost:5173](http://localhost:5173)** in your browser!
+
+---
+
 * 📚 **Interactive Swagger API Docs:** **`http://localhost:8000/docs`**
