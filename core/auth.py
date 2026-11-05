@@ -76,9 +76,10 @@ def authenticate_user(identifier: str, password: str):
     if not user:
         return False, "No account found with that username or email.", None
 
-    # Verify password hash
+    # Verify password hash (check both exact and trimmed to prevent accidental whitespace failures)
     computed_hash = hash_password(password, user["salt"])
-    if secrets.compare_digest(computed_hash, user["password_hash"]):
+    computed_hash_trimmed = hash_password(password.strip(), user["salt"])
+    if secrets.compare_digest(computed_hash, user["password_hash"]) or secrets.compare_digest(computed_hash_trimmed, user["password_hash"]):
         user_info = {
             "id": user["id"],
             "username": user["username"],
@@ -86,7 +87,7 @@ def authenticate_user(identifier: str, password: str):
         }
         return True, "Login successful!", user_info
     else:
-        return False, "Incorrect password. Please try again.", None
+        return False, "Incorrect password. Click 'Forgot password?' above to reset it.", None
 
 def reset_user_password(identifier: str, new_password: str):
     """

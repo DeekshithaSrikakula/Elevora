@@ -148,7 +148,7 @@ def get_user_by_username_or_email(identifier):
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute(
-        "SELECT * FROM users WHERE LOWER(username) = LOWER(?) OR LOWER(email) = LOWER(?)",
+        "SELECT * FROM users WHERE LOWER(TRIM(username)) = LOWER(TRIM(?)) OR LOWER(TRIM(email)) = LOWER(TRIM(?))",
         (identifier, identifier)
     )
     row = cursor.fetchone()
@@ -178,7 +178,7 @@ def update_user_password(identifier, password_hash, salt):
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute(
-        "UPDATE users SET password_hash = ?, salt = ? WHERE LOWER(username) = LOWER(?) OR LOWER(email) = LOWER(?)",
+        "UPDATE users SET password_hash = ?, salt = ? WHERE LOWER(TRIM(username)) = LOWER(TRIM(?)) OR LOWER(TRIM(email)) = LOWER(TRIM(?))",
         (password_hash, salt, identifier, identifier)
     )
     affected = cursor.rowcount
